@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ОГЭ Информатика — Задание 8. Запросы для поисковых систем</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --bg-soft: #f5f5f7;
+  --bg-card: #ffffff;
+  --text: #1d1d1f;
+  --text-soft: #515154;
+  --text-muted: #86868b;
+  --border: #d2d2d7;
+  --border-soft: #e8e8ed;
+  --accent: #0071e3;
+  --accent-hover: #0077ed;
+  --accent-soft: #e8f4fd;
+  --success: #34c759;
+  --success-soft: #eafaf1;
+  --error: #ff3b30;
+  --error-soft: #fff0ef;
+  --warning: #ff9500;
+  --warning-soft: #fff8eb;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.04);
+  --shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg-soft);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+body { padding: 16px; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg-soft); border-radius: 8px; }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 8px; border: 2px solid var(--bg-soft); }
+::-webkit-scrollbar-thumb:hover { background: var(--accent-hover); }
+* { scrollbar-width: thin; scrollbar-color: var(--accent) var(--bg-soft); }
+.container { max-width: 1000px; margin: 0 auto; }
+.header { background: var(--bg-card); border-radius: var(--radius); padding: 28px; margin-bottom: 20px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-soft); }
+.header-title { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; }
+.header-sub { color: var(--text-soft); font-size: 15px; }
+.header-meta { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 14px; font-size: 13px; color: var(--text-muted); }
+.header-meta span { display: flex; align-items: center; gap: 6px; }
+.tabs { display: flex; gap: 8px; background: var(--bg-card); padding: 8px; border-radius: var(--radius); margin-bottom: 20px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-soft); overflow-x: auto; }
+.tab { flex: 1; min-width: 140px; padding: 12px 16px; border: none; background: transparent; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; color: var(--text-soft); cursor: pointer; transition: all 0.2s; font-family: inherit; white-space: nowrap; }
+.tab:hover { background: var(--bg-soft); color: var(--text); }
+.tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tab.active { background: var(--accent); color: white; box-shadow: var(--shadow-sm); }
+.card { background: var(--bg-card); border-radius: var(--radius); padding: 26px; margin-bottom: 16px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-soft); }
+.card-title { font-size: 22px; font-weight: 700; margin-bottom: 16px; letter-spacing: -0.01em; }
+h3 { font-size: 17px; font-weight: 600; margin: 20px 0 10px; color: var(--text); }
+p { margin-bottom: 12px; color: var(--text-soft); }
+p:last-child { margin-bottom: 0; }
+ul, ol { margin: 10px 0 14px 24px; color: var(--text-soft); }
+li { margin-bottom: 6px; }
+strong { color: var(--text); font-weight: 600; }
+.note { background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 14px 18px; border-radius: 10px; margin: 16px 0; font-size: 14px; color: var(--text); }
+.note-warn { background: var(--warning-soft); border-left-color: var(--warning); }
+.note-success { background: var(--success-soft); border-left-color: var(--success); }
+.note-info { background: #f0f9ff; border-left-color: #0ea5e9; }
+.eq { display: block; width: fit-content; max-width: 100%; overflow-x: auto; font-family: "Consolas", "Monaco", monospace; font-size: 14px; font-weight: 600; color: var(--text); background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; margin: 8px 0 12px; white-space: pre-wrap; }
+.table-scroll { overflow-x: auto; margin: 12px 0 14px; }
+.qtable { border-collapse: collapse; font-size: 14px; background: var(--bg-card); margin: 0 auto; }
+.qtable th, .qtable td { border: 1px solid var(--border); padding: 9px 18px; text-align: center; vertical-align: middle; }
+.qtable th { background: var(--bg-soft); font-weight: 700; color: var(--text); }
+.qtable td { font-weight: 500; color: var(--text); }
+.qtable td:last-child { font-weight: 700; }
+.figbox { margin: 16px 0; padding: 14px; border: 1px dashed var(--border); border-radius: 14px; background: var(--bg-soft); text-align: center; }
+.figbox svg { max-width: 100%; height: auto; }
+.figcap { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-top: 8px; font-size: 12.5px; color: var(--text-soft); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dotc { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 20px; border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; font-family: inherit; cursor: pointer; transition: all 0.15s; min-height: 44px; min-width: 44px; text-decoration: none; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-secondary { background: var(--bg-soft); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { background: var(--border-soft); }
+.btn-block { width: 100%; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.task { background: var(--bg-card); border-radius: var(--radius); padding: 22px; margin-bottom: 16px; border: 1px solid var(--border-soft); box-shadow: var(--shadow-sm); }
+.task-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+.task-num { font-size: 13px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 4px 12px; border-radius: 20px; }
+.task-text { color: var(--text); font-size: 15px; margin-bottom: 12px; line-height: 1.65; }
+.input-group { margin-top: 14px; }
+.input-label { display: block; font-size: 13px; font-weight: 500; color: var(--text-soft); margin-bottom: 6px; }
+.input { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 15px; font-family: inherit; background: var(--bg-card); color: var(--text); transition: border-color 0.15s, box-shadow 0.15s; min-height: 44px; }
+.input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.input.correct { border-color: var(--success); background: var(--success-soft); }
+.input.wrong { border-color: var(--error); background: var(--error-soft); }
+.feedback { margin-top: 10px; padding: 10px 14px; border-radius: var(--radius-sm); font-size: 14px; display: none; }
+.feedback.show { display: block; }
+.feedback.success { background: var(--success-soft); color: #1b7a3d; border: 1px solid #b7ebc9; }
+.feedback.error { background: var(--error-soft); color: #c41e14; border: 1px solid #f5c6c2; }
+.solution { margin-top: 12px; padding: 16px 18px; background: var(--bg-soft); border-radius: var(--radius-sm); border-left: 3px solid var(--accent); font-size: 14px; line-height: 1.7; display: none; }
+.solution.show { display: block; }
+.solution-title { font-weight: 600; margin-bottom: 8px; color: var(--text); }
+.solution p { margin-bottom: 10px; }
+.solution p:last-child { margin-bottom: 0; }
+.solution .eq { background: var(--bg-card); }
+.solution-link { display: inline-block; margin-top: 12px; font-size: 12px; color: var(--text-muted); text-decoration: none; }
+.solution-link:hover { color: var(--accent); text-decoration: underline; }
+.results-panel { background: var(--bg-card); border-radius: var(--radius); padding: 24px; margin-top: 20px; border: 1px solid var(--border-soft); box-shadow: var(--shadow); display: none; }
+.results-panel.show { display: block; }
+.results-score { text-align: center; padding: 22px; background: var(--accent-soft); border-radius: var(--radius-sm); margin-bottom: 16px; }
+.results-score-num { font-size: 52px; font-weight: 700; color: var(--accent); line-height: 1; }
+.results-score-label { font-size: 14px; color: var(--text-soft); margin-top: 6px; }
+.progress-bar { height: 6px; background: var(--border-soft); border-radius: 3px; overflow: hidden; margin: 12px 0; }
+.progress-fill { height: 100%; background: var(--accent); transition: width 0.3s; }
+.result-item { padding: 14px 16px; border-radius: var(--radius-sm); margin-bottom: 8px; border: 1px solid var(--border); font-size: 14px; }
+.result-item.correct { background: var(--success-soft); border-color: #b7ebc9; }
+.result-item.wrong { background: var(--error-soft); border-color: #f5c6c2; }
+.result-item-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px; }
+.result-item-num { font-weight: 600; color: var(--text); }
+.result-item-status { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 12px; }
+.result-item-status.correct { background: var(--success); color: white; }
+.result-item-status.wrong { background: var(--error); color: white; }
+.result-item-answers { font-size: 13px; color: var(--text-soft); }
+.result-item-answers strong { color: var(--text); }
+.result-item-solution { margin-top: 10px; font-size: 13px; color: var(--text-soft); line-height: 1.7; }
+.result-item-solution p { margin-bottom: 8px; }
+.result-item-solution .eq { font-size: 12px; }
+.footer { text-align: center; padding: 20px; font-size: 13px; color: var(--text-muted); margin-top: 20px; }
+.footer a { color: var(--accent); text-decoration: none; }
+.footer a:hover { text-decoration: underline; }
+.section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+.section-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.section-desc { font-size: 14px; color: var(--text-muted); }
+@media (max-width: 640px) {
+  body { padding: 10px; }
+  .header { padding: 20px; }
+  .header-title { font-size: 24px; }
+  .card { padding: 18px; }
+  .task { padding: 16px; }
+  .tab { min-width: 110px; padding: 10px 12px; font-size: 13px; }
+  .qtable { font-size: 13px; }
+  .qtable th, .qtable td { padding: 7px 10px; }
+  .eq { font-size: 12px; padding: 7px 10px; }
+  .figbox { padding: 8px; }
+  .results-panel { padding: 16px; }
+  .results-score-num { font-size: 40px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <h1 class="header-title">Задание 8. Запросы для поисковых систем</h1>
+    <p class="header-sub">Подготовка к ОГЭ по информатике · 9 класс</p>
+    <div class="header-meta">
+      <span>👨‍🏫 Учитель: Масликов М.М.</span>
+      <span>⏱ Время: 2 урока (80 мин)</span>
+      <span>📚 20 заданий</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="theory" role="tab" aria-selected="true">📖 Теория</button>
+    <button class="tab" data-tab="practice1" role="tab" aria-selected="false">⚡ Практика 1</button>
+    <button class="tab" data-tab="practice2" role="tab" aria-selected="false">📝 Практика 2</button>
+  </nav>
+
+  <main id="app"></main>
+
+  <footer class="footer">
+    <p>Практические задания оформлены по материалам <a href="https://inf-oge.sdamgia.ru" target="_blank" rel="noopener">Решу ОГЭ (Сдам ГИА)</a></p>
+    <p style="margin-top:6px;">© 2026 · Учебный материал для подготовки к ОГЭ</p>
+  </footer>
+</div>
+
+<script>
+/* ===== Диаграммы Эйлера/Венна (две схемы на все задания) ===== */
+function vennSVG(){
+  return `<svg viewBox="0 0 560 430" width="560" role="img" aria-label="Три круга, все пересекаются">
+  <circle cx="200" cy="160" r="130" fill="rgba(0,113,227,.14)" stroke="#0071e3" stroke-width="2.5"/>
+  <circle cx="360" cy="160" r="130" fill="rgba(255,149,0,.14)" stroke="#ff9500" stroke-width="2.5"/>
+  <circle cx="280" cy="270" r="130" fill="rgba(175,82,222,.13)" stroke="#af52de" stroke-width="2.5"/>
+  <g font-family="Consolas,Monaco,monospace" font-size="19" font-weight="700" fill="#1d1d1f" stroke="#ffffff" stroke-width="5" paint-order="stroke" text-anchor="middle">
+    <text x="140" y="116">N1</text><text x="420" y="116">N2</text><text x="280" y="345">N3</text>
+    <text x="280" y="130">N4</text><text x="280" y="202">N5</text><text x="220" y="252">N6</text><text x="340" y="252">N7</text>
+  </g>
+  <g font-size="15" font-weight="800" text-anchor="middle">
+    <circle cx="92" cy="52" r="15" fill="#0071e3"/><text x="92" y="57" fill="#fff">1</text>
+    <circle cx="468" cy="52" r="15" fill="#ff9500"/><text x="468" y="57" fill="#fff">2</text>
+    <circle cx="280" cy="412" r="15" fill="#af52de"/><text x="280" y="417" fill="#fff">3</text>
+  </g></svg>`;
+}
+function lineSVG(){
+  return `<svg viewBox="0 0 640 280" width="640" role="img" aria-label="Три круга в линию">
+  <circle cx="150" cy="140" r="110" fill="rgba(0,113,227,.14)" stroke="#0071e3" stroke-width="2.5"/>
+  <circle cx="320" cy="140" r="110" fill="rgba(255,149,0,.14)" stroke="#ff9500" stroke-width="2.5"/>
+  <circle cx="490" cy="140" r="110" fill="rgba(175,82,222,.13)" stroke="#af52de" stroke-width="2.5"/>
+  <g font-family="Consolas,Monaco,monospace" font-size="19" font-weight="700" fill="#1d1d1f" stroke="#ffffff" stroke-width="5" paint-order="stroke" text-anchor="middle">
+    <text x="92" y="146">N1</text><text x="235" y="146">N2</text><text x="320" y="146">N3</text><text x="405" y="146">N4</text><text x="548" y="146">N5</text>
+  </g>
+  <g font-size="15" font-weight="800" text-anchor="middle">
+    <circle cx="52" cy="34" r="15" fill="#0071e3"/><text x="52" y="39" fill="#fff">1</text>
+    <circle cx="320" cy="20" r="15" fill="#ff9500"/><text x="320" y="25" fill="#fff">2</text>
+    <circle cx="588" cy="34" r="15" fill="#af52de"/><text x="588" y="39" fill="#fff">3</text>
+  </g></svg>`;
+}
+function twoSVG(){
+  return `<svg viewBox="0 0 560 300" width="560" role="img" aria-label="Два пересекающихся круга">
+  <circle cx="200" cy="150" r="120" fill="rgba(0,113,227,.14)" stroke="#0071e3" stroke-width="2.5"/>
+  <circle cx="360" cy="150" r="120" fill="rgba(255,149,0,.14)" stroke="#ff9500" stroke-width="2.5"/>
+  <g font-family="Consolas,Monaco,monospace" font-size="17" font-weight="700" fill="#1d1d1f" stroke="#fff" stroke-width="5" paint-order="stroke" text-anchor="middle">
+    <text x="140" y="155">только A</text><text x="280" y="155">A&amp;B</text><text x="420" y="155">только B</text>
+  </g>
+  <g font-size="15" font-weight="800" text-anchor="middle">
+    <circle cx="92" cy="42" r="15" fill="#0071e3"/><text x="92" y="47" fill="#fff">A</text>
+    <circle cx="468" cy="42" r="15" fill="#ff9500"/><text x="468" y="47" fill="#fff">B</text>
+  </g></svg>`;
+}
+const LEGEND = `<div class="legend"><span><i class="dotc" style="background:#0071e3"></i>круг 1</span><span><i class="dotc" style="background:#ff9500"></i>круг 2</span><span><i class="dotc" style="background:#af52de"></i>круг 3</span></div>`;
+
+/* ===== Данные: условия и решения дословно (вариант №31973253) ===== */
+const THEORY = [
+ {num:16016,
+  intro:'В языке запросов поискового сервера для обозначения логической операции «ИЛИ» используется символ «|», а для обозначения логической операции «И» — символ «&».\nВ таблице приведены запросы и количество найденных по ним страниц некоторого сегмента сети Интернет.',
+  head:['Запрос','Найдено страниц (в тысячах)'],
+  rows:[['Москва & Метро','980'],['Метро','4320'],['Москва','5430']],
+  question:'Какое количество страниц (в тысячах) будет найдено по запросу <strong>Москва | Метро</strong>?\nСчитается, что все запросы выполнились практически одновременно, так что хранящаяся на поисковом сервере информация о наборе страниц, содержащих все искомые слова, не изменялась за время выполнения запросов.',
+  solution:'По формуле включений и исключений имеем:\n\nEQ:m(Москва | Метро) = m(Москва) + m(Метро) − m(Москва & Метро) = 5430 + 4320 − 980 = 8770.',
+  answer:'8770'},
+ {num:43719,
+  intro:'В языке запросов поискового сервера для обозначения логической операции «ИЛИ» используется символ «|», а для обозначения логической операции «И» — символ «&».\nВ таблице приведены запросы и количество найденных по ним страниц некоторого сегмента сети Интернет.',
+  head:['Запрос','Найдено страниц (в тысячах)'],
+  rows:[['Теннис & Гольф','240'],['Бадминтон & Гольф','250'],['Теннис & Бадминтон & Гольф','160']],
+  question:'Компьютер печатает количество страниц (в тысячах), которое будет найдено по следующему запросу: <strong>(Теннис | Бадминтон) & Гольф</strong>?\nСчитается, что все запросы выполнялись практически одновременно, так что набор страниц, содержащих все искомые слова, не изменялся за время выполнения запросов.',
+  solution:'Представим таблицу в виде кругов Эйлера (см. рис.). Пусть Гольф — круг 1, Теннис — круг 2, Бадминтон — круг 3. Тогда задача — найти количество элементов N4 + N5 + N6.\n\nFIG:venn\n\nИз условия известно: N4 + N5 = 240.\nN5 + N6 = 250.\nN5 = 160.\nТогда: N6 = 250 − 160 = 90.\nN4 + N5 + N6 = 240 + 90 = 330.\nТаким образом, по запросу (Теннис | Бадминтон) & Гольф будет найдено 330 страниц.',
+  answer:'330'}
+];
+
+const TASKS = [
+ {id:1,num:10957,
+  intro:'В языке запросов поискового сервера для обозначения логической операции «ИЛИ» используется символ «|», а для логической операции «И» — символ «&».\nВ таблице приведены запросы и количество страниц, которые нашел поисковый сервер по этим запросам в некотором сегменте Интернета:',
+  head:['Запрос','Количество страниц (тыс.)'],
+  rows:[['шахматы | теннис','7770'],['теннис','5500'],['шахматы & теннис','1000']],
+  question:'Сколько страниц (в тысячах) будет найдено по запросу <strong>шахматы</strong>',
+  solution:'По формуле включений и исключений имеем:\n\nEQ:m(шахматы | теннис) = m(теннис) + m(шахматы) − m(шахматы & теннис) = 5500 + m(шахматы) − 1000 = 7770.\n=> m(шахматы) = 3270.',
+  answer:'3270'},
+ {id:2,num:43568,
+  intro:'В языке запросов поискового сервера для обозначения логической операции «ИЛИ» используется символ «|», а для обозначения логической операции «И» — символ «&».\nВ таблице приведены запросы и количество найденных по ним страниц некоторого сегмента сети Интернет.',
+  head:['Запрос','Найдено страниц (в тысячах)'],
+  rows:[['Поле','40'],['Агроном','20'],['Индукция','44'],['Индукция | Поле | Агроном','74'],['Индукция & Поле','14'],['Индукция & Агроном','0']],
+  question:'Какое количество страниц (в тысячах) будет найдено по запросу <strong>Поле & Агроном</strong>?\nСчитается, что все запросы выполнялись практически одновременно, так что набор страниц, содержащих все искомые слова, не изменялся за время выполнения запросов.',
+  solution:'Представим таблицу в виде кругов Эйлера (см. рис.). Пусть Индукция — круг 1, Поле — круг 2, Агроном — круг 3. Тогда задача — найти количество элементов N в области N4.\n\nFIG:line\n\nПо таблице известно:\nN1 + N2 = 44\nN2 + N3 + N4 = 40\nN4 + N5 = 20\nN1 + N2 + N3 + N4 + N5 = 74\nN2 = 14\nN1 = 44 − N2 = 30\nN1 + N2 + N3 + N4 = 30 + 40 = 70\nN5 = 74 − 70 = 4\nN4 = 20 − 4 = 16\nТаким образом, по запросу Поле & Агроном будет найдено N4 = 16 тысяч страниц.',
+  answer:'16'},
+ {id:3,num:37196,
+  intro:'В языке запросов поискового сервера для обозначения логической операции «ИЛИ» используется символ «|», а для логической операции «И» — символ «&». В таблице приведены запросы и количество найденных по ним страниц некоторого сегмента сети Интернет.',
+  head:['Запрос','Найдено страниц (в тысячах)'],
+  rows:[['Финляндия & Швеция','160'],['Финляндия & Норвегия','255'],['Финляндия & (Швеция | Норвегия)','360']],
+  question:'Какое количество страниц (в тысячах) будет найдено по запросу <strong>Финляндия & Швеция & Норвегия</strong>?\nСчитается, что все запросы выполнялись практически одновременно, так что набор страниц, содержащих все искомые слова, не изменялся за время выполнения запросов.',
+  solution:'Построим диаграмму Венна для данной задачи (см. рис.). Количество запросов в данной области будем обозначать Ni. Наша цель — найти N5. При этом круг 1 соответствует Финляндии, круг 2 — Швеции, круг 3 — Норвегии.\n\nFIG:venn\n\nИз таблицы находим, что: N4 + N5 = 160; N5 + N6 = 255; N4 + N5 + N6 = 360.\nТогда находим: N4 = 160 − N5; N6 = 255 − N5; 160 − N5 + N5 + 255 − N5 = 360; N5 = 55.',
+  answer:'55'},
+ {id:4,num:18176,
+  intro:'В языке запросов поискового сервера для обозначения логических операций «ИЛИ» используется символ «|», а для обозначения логической операции «И» — символ «&».\nВ таблице приведены запросы и количество найденных по ним страниц некоторого сегмента сети Интернет. Считается, что все запросы выполнялись практически одновременно, так что набор страниц, содержащих все искомые слова, не изменялся за время выполнения запросов.',
+  head:['Запрос','Найдено страниц (в тысячах)'],
+  rows:[['Царевна & Лебедь','900'],['Царевна','3200'],['Царевна | Лебедь','4000']],
+  question:'Какое количество страниц (в тысячах) будет найдено по запросу <strong>Лебедь</strong>?',
+  solution:'По формуле включений и исключений имеем:\n\nEQ:m(Лебедь) = m(Царевна | Лебедь) − m(Царевна) + m(Царевна & Лебедь) = 4000 − 3200 + 900 = 1700.',
+  answer:'1700'},
+ {id:5,num:18247,
+  intro:'В языке запросов поискового сервера для обозначения логической операции «ИЛИ» используется символ «|», а для логической операции «И» — символ «&».\nВ таблице приведены запросы и количество найденных по ним страниц некоторого сегмента сети. Считается, что все запросы выполнялись практически одновременно, так что набор страниц, содержащих все искомые слова, не изменялся за время выполнения запросов.',
+  head:['Запрос','Найдено страниц (в тысячах)'],
+  rows:[['День | Чудесный','95'],['День','55'],['Чудесный','48']],
+  question:'Какое количество страниц (в тысячах) будет найдено по запросу <strong>День & Чудесный</strong>?',
+  solution:'По формуле включений и исключений имеем:\n\nEQ:m(День & Чудесный) = m(День) + m(Чудесный) − m(День | Чудесный) = 55 + 48 − 95 = 8.',
+  answer:'8'},
+ {id:6,num:37261,
+  intro:'Некоторый сегмент сети Интернет состоит из 1000 сайтов. Поисковый сервер в автоматическом режиме составил таблицу ключевых слов для сайтов этого сегмента. Вот ее фрагмент.',
+  head:['Ключевое слово','Количество сайтов, для которых данное слово является ключевым'],
+  rows:[['Сканер','200'],['Принтер','250'],['Монитор','450']],
+  question:'Сколько сайтов будет найдено по запросу <strong>Принтер | Сканер | Монитор</strong>, если по запросу <strong>Принтер | Сканер</strong> было найдено 450 сайтов; по запросу <strong>Принтер & Монитор</strong> — 40, а по запросу <strong>Сканер & Монитор</strong> — 50?\nДля обозначения логических операций «ИЛИ» используется символ «|», а для обозначения логической операции «И» — символ «&».',
+  solution:'Представим таблицу в виде кругов Эйлера (см. рис.). Пусть Сканер — круг 1, Принтер — круг 2, Монитор — круг 3. Тогда задача — найти количество элементов N в области N1 + N2 + N3 + N4 + N5 + N6 + N7.\n\nFIG:venn\n\nОбратим внимание на условие, в котором сказано, что количество сайтов по запросу Сканер | Принтер равно 450. Тогда по формуле: A + B = A & B + A | B.\nПолучим что количество сайтов по запросу Сканер & Принтер равно 0, то есть N4 + N5 = 0. Следовательно, N4 = 0 и N5 = 0.\nИз условия известно: N5 + N6 = 50 и N5 + N7 = 40.\nТогда: N1 = 200 − N4 − N5 − N6; N2 = 250 − N4 − N5 − N7; N3 = 450 − N5 − N6 − N7; N1 + N2 + N3 + N4 + N5 + N6 + N7 = 810.\nТаким образом, по запросу Принтер | Сканер | Монитор будет найдено 810 сайтов.',
+  answer:'810'},
+ {id:7,num:10502,
+  intro:'В языке запросов поискового сервера для обозначения логической операции «ИЛИ» используется символ «|», а для логической операции «И» — символ «&».\nВ таблице приведены запросы и количество страниц, которые нашел поисковый сервер по этим запросам в некотором сегменте Интернета:',
+  head:['Запрос','Количество страниц (тыс.)'],
+  rows:[['пирожное | выпечка','14200'],['пирожное','9700'],['пирожное & выпечка','5100']],
+  question:'Сколько страниц (в тысячах) будет найдено по запросу <strong>выпечка</strong>?',
+  solution:'По формуле включений и исключений имеем:\n\nEQ:m(пирожное | выпечка) = m(пирожное) + m(выпечка) − m(пирожное & выпечка) = 9700 + m(выпечка) − 5100 = 14200.\n=> m(выпечка) = 9600.',
+  answer:'9600'},
+ {id:8,num:43657,
+  intro:'В языке запросов поискового сервера для обозначения логической операции «ИЛИ» используется символ «|», а для обозначения логической операции «И» — символ «&».\nВ таблице приведены запросы и количество найденных по ним страниц некоторого сегмента сети Интернет.',
+  head:['Запрос','Найдено страниц (в тысячах)'],
+  rows:[['Новый год & Дед Мороз','310'],['Новый год & Дед Мороз & Санта Клаус','55'],['Новый год & (Дед Мороз | Санта Клаус)','489']],
+  question:'Компьютер печатает количество страниц (в тысячах), которое будет найдено по следующему запросу: <strong>Новый год & Санта Клаус</strong>?\nСчитается, что все запросы выполнялись практически одновременно, так что набор страниц, содержащих все искомые слова, не изменялся за время выполнения запросов.',
+  solution:'Представим таблицу в виде кругов Эйлера (см. рис.). Пусть Новый год — круг 1, Дед Мороз — круг 2, Санта Клаус — круг 3. Тогда задача — найти количество элементов N5 + N6.\n\nFIG:venn\n\nИз условия известно: N4 + N5 = 310.\nN5 = 55.\nN4 + N5 + N6 = 489.\nТогда: N4 = 310 − 55 = 255.\nN5 + N6 = 489 − 255 = 234.\nТаким образом, по запросу Новый год & Санта Клаус) будет найдено 234 страниц.',
+  answer:'234'},
+ {id:9,num:36879,
+  intro:'В языке запросов поискового сервера для обозначения логической операции «ИЛИ» используется символ «|», а для логической операции «И» — символ «&».\nВ таблице приведены запросы и количество найденных по ним страниц некоторого сегмента сети Интернет.',
+  head:['Запрос','Кол-во страниц (тыс.)'],
+  rows:[['Математика & Информатика','330'],['Математика & Физика','270'],['Математика & (Информатика | Физика)','520']],
+  question:'Какое количество страниц (в тысячах) будет найдено по запросу <strong>Математика & Информатика & Физика</strong>? Считается, что все запросы выполнялись практически одновременно, так что набор страниц, содержащих все искомые слова, не изменялся за время выполнения запросов.',
+  solution:'Построим диаграмму Венна для данной задачи (см. рис.). Количество запросов в данной области будем обозначать Ni. Наша цель — найти N5. При этом круг 1 соответствует Математике, круг 2 — Информатике, круг 3 — Физике.\n\nFIG:venn\n\nИз таблицы находим, что: N4 + N5 = 330; N5 + N6 = 270; N4 + N5 + N6 = 520.\nТогда находим: N4 = 330 − N5; N6 = 270 − N5; 330 − N5 + N5 + 270 − N5 = 520; N5 = 80.',
+  answer:'80'},
+ {id:10,num:10962,
+  intro:'В языке запросов поискового сервера для обозначения логической операции «ИЛИ» используется символ «|», а для логической операции «И» — символ «&».\nВ таблице приведены запросы и количество найденных по ним страниц некоторого сегмента сети Интернет.',
+  head:['Запрос','Найдено страниц (в тысячах)'],
+  rows:[['Кровать | Стул','2900'],['Кровать & Стул','800'],['Кровать','1600']],
+  question:'Какое количество страниц (в тысячах) будет найдено по запросу <strong>Стул</strong>?\nСчитается, что все запросы выполнялись практически одновременно, так что набор страниц, содержащих все искомые слова, не изменялся за время выполнения запросов.',
+  solution:'По формуле включений и исключений имеем:\n\nEQ:m(Кровать | Стул) = m(Кровать) + m(Стул) − m(Кровать & Стул),\nm(Стул) = m(Кровать | Стул) − m(Кровать) + m(Кровать & Стул) = 2900 − 1600 + 800 = 2100.',
+  answer:'2100'},
+ {id:11,num:10964,
+  intro:'В языке запросов поискового сервера для обозначения логической операции «ИЛИ» используется символ «|», а для логической операции «И» — символ «&». В таблице приведены запросы и количество найденных по ним страниц некоторого сегмента сети Интернет.',
+  head:['Запрос','Найдено страниц (в тысячах)'],
+  rows:[['Руда','2200'],['Уголь','1300'],['Руда & Уголь','200']],
+  question:'Какое количество страниц (в тысячах) будет найдено по запросу <strong>Руда | Уголь</strong>?\nСчитается, что все запросы выполнялись практически одновременно, так что набор страниц, содержащих все искомые слова, не изменялся за время выполнения запросов.',
+  solution:'По формуле включений и исключений имеем:\n\nEQ:m(Руда | Уголь) = m(Уголь) + m(Руда) − m(Руда & Уголь) = 2200 + 1300 − 200 = 3300.',
+  answer:'3300'},
+ {id:12,num:10963,
+  intro:'В языке запросов поискового сервера для обозначения логической операции «ИЛИ» используется символ «|», а для логической операции «И» — символ «&».\nВ таблице приведены запросы и количество найденных по ним страниц некоторого сегмента сети Интернет.',
+  head:['Запрос','Найдено страниц (в тысячах)'],
+  rows:[['Соль | Перец','4000'],['Перец','1600'],['Соль & Перец','300']],
+  question:'Какое количество страниц (в тысячах) будет найдено по запросу <strong>Соль</strong>? Считается, что все запросы выполнялись практически одновременно, так что набор страниц, содержащих все искомые слова, не изменялся за время выполнения запросов.',
+  solution:'По формуле включений и исключений имеем:\n\nEQ:m(Соль | Перец) = m(Соль) + m(Перец) − m(Соль & Перец) = m(Соль) + 1600 − 300 = 4000.\n=> m(Соль) = 2700.',
+  answer:'2700'},
+ {id:13,num:47844,
+  intro:'Некоторый сегмент сети Интернет состоит из 1000 сайтов. Поисковый сервер в автоматическом режиме составил таблицу ключевых слов для сайтов этого сегмента. Вот ее фрагмент.',
+  head:['Ключевое слово','Количество сайтов, для которых данное слово является ключевым'],
+  rows:[['Сомики','250'],['Меченосцы','200'],['Гуппи','500']],
+  question:'Сколько сайтов будет найдено по запросу <strong>(Сомики & Меченосцы) | Гуппи</strong>, если по запросу <strong>Сомики & Меченосцы</strong> было найдено 100 сайтов; по запросу <strong>Сомики | Гуппи</strong> — 750 сайтов, а по запросу <strong>Меченосцы & Гуппи</strong> — 0 сайтов?\nДля обозначения логических операций «ИЛИ» используется символ «|», а для обозначения логической операции «И» — символ «&».',
+  solution:'Представим таблицу в виде кругов Эйлера (см. рис.). Пусть Сомики — круг 1, Меченосцы — круг 2, Гуппи — круг 3. Тогда задача — найти количество элементов N в области N3 + N4 + N5 + N6 + N7.\n\nFIG:venn\n\nПо условию получим: N1 + N4 + N5 + N6 = 250, N2 + N4 + N5 + N7 = 200, N3 + N5 + N6 + N7 = 500, N4 + N5 = 100, N1 + N3 + N4 + N5 + N6 + N7 = 750, N5 + N7 = 0.\nИз последнего выражения получаем, что N5 = 0 и N7 = 0. Далее имеем: N4 = 100 − N5 = 100, N3 + N6 = 500 − N5 − N7 = 500, N3 + N4 + N5 + N6 + N7 = 500 + 100 + 0 + 0 = 600.\nТаким образом, по запросу (Сомики & Меченосцы) | Гуппи будет найдено 600 страниц.',
+  answer:'600'},
+ {id:14,num:42028,
+  intro:'В языке запросов поискового сервера для обозначения логической операции «ИЛИ» используется символ «|», а для логической операции «И» — символ «&».\nВ таблице приведены запросы и количество найденных по ним страниц некоторого сегмента сети Интернет.',
+  head:['Запрос','Найдено страниц (в тысячах)'],
+  rows:[['Пушкин & Лермонтов','320'],['Пушкин & Гоголь','280'],['Пушкин & (Лермонтов | Гоголь)','520']],
+  question:'Компьютер печатает количество страниц (в тысячах), которое будет найдено по следующему запросу: <strong>Пушкин & Лермонтов & Гоголь</strong> Укажите целое число, которое напечатает компьютер.\nСчитается, что все запросы выполнялись практически одновременно, так что набор страниц, содержащих все искомые слова, не изменялся за время выполнения запросов.',
+  solution:'Представим таблицу в виде кругов Эйлера (см. рис.). Пусть Пушкин — круг 1, Лермонтов — круг 2, Гоголь — круг 3. Тогда задача — найти количество элементов N5.\n\nFIG:venn\n\nИз условия известно: N4 + N5 = 320.\nN5 + N6 = 280.\nN4 + N5 + N6 = 520.\nТогда: N6 = 520 − 320 = 200.\nN5 = 280 − 200 = 80.\nТаким образом, по запросу Пушкин & Лермонтов & Гоголь будет найдено 80 страниц.',
+  answer:'80'},
+ {id:15,num:37470,
+  intro:'В языке запросов поискового сервера для обозначения логической операции «ИЛИ» используется символ «|», а для обозначения логической операции «И» — символ «&».\nВ таблице приведены запросы и количество найденных по ним страниц некоторого сегмента сети Интернет.',
+  head:['Запрос','Найдено страниц (в тысячах)'],
+  rows:[['Динамо & Зенит & Спартак','150'],['Динамо & Спартак','380'],['Динамо & Зенит','310']],
+  question:'Компьютер печатает количество страниц (в тысячах), которое будет найдено по следующему запросу: <strong>Динамо & (Зенит | Спартак)</strong>?\nСчитается, что все запросы выполнялись практически одновременно, так что набор страниц, содержащих все искомые слова, не изменялся за время выполнения запросов.',
+  solution:'Представим таблицу в виде кругов Эйлера (см. рис.). Пусть Динамо — круг 1, Зенит — круг 2, Спартак — круг 3. Тогда задача — найти количество элементов N4 + N5 + N6.\n\nFIG:venn\n\nИз условия известно: N5 = 150\nN5 + N6 = 380\nN4 + N5 = 310\nТогда: N4 = 310 − 150 = 160.\nN6 = 380 − 150 = 230.\nN4 + N5 + N6 = 150 + 160 + 230 = 540.\nТаким образом, по запросу Динамо & (Зенит | Спартак) будет найдено 540 страниц.',
+  answer:'540'},
+ {id:16,num:18191,
+  intro:'В языке запросов поискового сервера для обозначения логических операций «ИЛИ» используется символ «|», а для обозначения логической операции «И» — символ «&».\nВ таблице приведены запросы и количество найденных по ним страниц некоторого сегмента сети Интернет. Считается, что все запросы выполнялись практически одновременно, так что набор страниц, содержащих все искомые слова, не изменялся за время выполнения запросов.',
+  head:['Запрос','Найдено страниц (в тысячах)'],
+  rows:[['Царевна & Лягушка','700'],['Царевна','3200'],['Царевна | Лягушка','5000']],
+  question:'Какое количество страниц (в тысячах) будет найдено по запросу <strong>Лягушка</strong>?',
+  solution:'По формуле включений и исключений имеем:\n\nEQ:m(Лягушка) = m(Царевна | Лягушка) − m(Царевна) + m(Царевна & Лягушка) = 5000 − 3200 + 700 = 2500.',
+  answer:'2500'},
+ {id:17,num:37515,
+  intro:'В языке запросов поискового сервера для обозначения логической операции «ИЛИ» используется символ «|», а для обозначения логической операции «И» — символ «&».\nВ таблице приведены запросы и количество найденных по ним страниц некоторого сегмента сети Интернет.',
+  head:['Запрос','Найдено страниц (в тысячах)'],
+  rows:[['Евклид & Аристотель','255'],['Евклид & Платон','290'],['Евклид & (Аристотель | Платон)','460']],
+  question:'Компьютер печатает количество страниц (в тысячах), которое будет найдено по следующему запросу: <strong>Евклид & Аристотель & Платон</strong>?\nСчитается, что все запросы выполнялись практически одновременно, так что набор страниц, содержащих все искомые слова, не изменялся за время выполнения запросов.',
+  solution:'Представим таблицу в виде кругов Эйлера (см. рис.). Пусть Евклид — круг 1, Аристотель — круг 2, Платон — круг 3. Тогда задача — найти количество элементов N5.\n\nFIG:venn\n\nИз условия известно: N4 + N5 = 255.\nN5 + N6 = 290.\nN4 + N5 + N6 = 460.\nТогда: N6 = 460 − 255 = 205.\nN5 = 290 − 205 = 85.\nТаким образом, по запросу Евклид & Аристотель & Платон будет найдено 85 страниц.',
+  answer:'85'},
+ {id:18,num:10482,
+  intro:'В языке запросов поискового сервера для обозначения логической операции «ИЛИ» используется символ «|», а для логической операции «И» — символ «&».\nВ таблице приведены запросы и количество найденных по ним страниц некоторого сегмента сети Интернет.',
+  head:['Запрос','Найдено страниц (в тысячах)'],
+  rows:[['Мороз | Солнце','3300'],['Солнце','2000'],['Мороз & Солнце','200']],
+  question:'Какое количество страниц (в тысячах) будет найдено по запросу <strong>Мороз</strong>? Считается, что все запросы выполнялись практически одновременно, так что набор страниц, содержащих все искомые слова, не изменялся за время выполнения запросов.',
+  solution:'По формуле включений и исключений имеем:\n\nEQ:m(Мороз | Солнце) = m(Мороз) + m(Солнце) − m(Мороз & Солнце) = m(Мороз) + 2000 − 200 = 3300.\n=> m(Мороз) = 1500.',
+  answer:'1500'},
+ {id:19,num:10960,
+  intro:'В языке запросов поискового сервера для обозначения логической операции «ИЛИ» используется символ «|», а для логической операции «И» — символ «&».\nВ таблице приведены запросы и количество найденных по ним страниц некоторого сегмента сети Интернет.',
+  head:['Запрос','Найдено страниц (в тысячах)'],
+  rows:[['Сириус & Вега','260'],['Вега & (Сириус | Арктур)','467'],['Сириус & Вега & Арктур','131']],
+  question:'Какое количество страниц (в тысячах) будет найдено по запросу <strong>Вега & Арктур</strong>?\nСчитается, что все запросы выполнялись практически одновременно, так что набор страниц, содержащих все искомые слова, не изменялся за время выполнения запросов.',
+  solution:'Построим диаграмму Венна для данной задачи. Количество запросов в данной области будем обозначать Ni. Цель — найти N5 + N6. При этом круг 1 соответствует Веге, круг 2 — Сириусу, круг 3 — Арктуру.\n\nFIG:venn\n\nИз таблицы находим, что: N5 + N4 = 260\nN4 + N5 + N6 = 467\nN5 = 131\nТогда находим: N4 = 129\nN6 = 207\nN5 + N6 = 131 + 207 = 338',
+  answer:'338'},
+ {id:20,num:43585,
+  intro:'В языке запросов поискового сервера для обозначения логической операции «ИЛИ» используется символ «|», а для обозначения логической операции «И» — символ «&».\nВ таблице приведены запросы и количество найденных по ним страниц некоторого сегмента сети Интернет.',
+  head:['Запрос','Найдено страниц (в тысячах)'],
+  rows:[['Поле','38'],['Агроном','28'],['Индукция','40'],['Поле & Агроном','15'],['Индукция & Поле','10'],['Индукция & Агроном','0']],
+  question:'Какое количество страниц (в тысячах) будет найдено по запросу <strong>Индукция | Поле | Агроном</strong>?\nСчитается, что все запросы выполнялись практически одновременно, так что набор страниц, содержащих все искомые слова, не изменялся за время выполнения запросов.',
+  solution:'Представим таблицу в виде кругов Эйлера (см. рис.). Пусть Индукция — круг 1, Поле — круг 2, Агроном — круг 3. Тогда задача — найти количество элементов N в области N1 + N2 + N3 + N4 + N5.\n\nFIG:line\n\nПо таблице известно: N1 + N2 = 38\nN2 + N3 + N4 = 28\nN4 + N5 = 40\nN4 = 15\nN2 = 10\nN1 = 38 − N2 = 28\nN5 = 40 − N4 = 25\nN1 + N2 + N3 + N4 + N5 = 28 + 28 + 25 = 81.\nТаким образом, по запросу Индукция | Поле | Агроном будет найдена N4 = 81 тысяча страниц.',
+  answer:'81'}
+];
+
+const state = { currentTab:'theory', answers1:{}, showSolution1:{}, answers2:{}, results2:null };
+const $ = s => document.querySelector(s);
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+function makeOriginalLink(num){
+  const a=document.createElement('a'); a.className='solution-link'; a.target='_blank'; a.rel='noopener';
+  a.href='https://inf-oge.sdamgia.ru/problem?id='+num; a.textContent='Оригинал задания ↗'; return a;
+}
+function renderSolutionBlocks(container, text){
+  text.split('\n\n').forEach(part=>{
+    const t=part.trim(); if(!t) return;
+    if(t.startsWith('FIG:')){
+      const box=document.createElement('div'); box.className='figbox';
+      box.innerHTML=(t==='FIG:venn'?vennSVG():lineSVG())+LEGEND+
+        '<div class="figcap">'+(t==='FIG:venn'?'Рис. Три круга, все пересекаются (области N1…N7)':'Рис. Три круга в линию (области N1…N5)')+'</div>';
+      container.appendChild(box);
+    } else if(t.startsWith('EQ:')){
+      const e=document.createElement('div'); e.className='eq'; e.textContent=t.slice(3); container.appendChild(e);
+    } else {
+      const p=document.createElement('p'); p.innerHTML=t.replace(/\n/g,'<br>'); container.appendChild(p);
+    }
+  });
+}
+function renderCondition(container, t){
+  t.intro.split('\n\n').forEach(p=>{
+    const el=document.createElement('p'); el.className='task-text'; el.innerHTML=p.replace(/\n/g,'<br>'); container.appendChild(el);
+  });
+  const wrap=document.createElement('div'); wrap.className='table-scroll';
+  const table=document.createElement('table'); table.className='qtable';
+  const thead=document.createElement('tr');
+  t.head.forEach(h=>{ const th=document.createElement('th'); th.textContent=h; thead.appendChild(th); });
+  table.appendChild(thead);
+  t.rows.forEach(r=>{
+    const tr=document.createElement('tr');
+    r.forEach(c=>{ const td=document.createElement('td'); td.textContent=c; tr.appendChild(td); });
+    table.appendChild(tr);
+  });
+  wrap.appendChild(table); container.appendChild(wrap);
+  t.question.split('\n\n').forEach(p=>{
+    const el=document.createElement('p'); el.className='task-text'; el.innerHTML=p.replace(/\n/g,'<br>'); container.appendChild(el);
+  });
+}
+function theoryExample(t, idx){
+  const c=document.createElement('section'); c.className='card';
+  const h=document.createElement('h2'); h.className='card-title'; h.textContent='Разбор примера '+idx+' (задание №'+t.num+')'; c.appendChild(h);
+  renderCondition(c, t);
+  const h3=document.createElement('h3'); h3.textContent='Решение'; c.appendChild(h3);
+  const sol=document.createElement('div'); renderSolutionBlocks(sol, t.solution); c.appendChild(sol);
+  const note=document.createElement('div'); note.className='note note-success'; note.innerHTML='<strong>Ответ: '+t.answer+'</strong>'; c.appendChild(note);
+  return c;
+}
+function renderTheory(){
+  const app=$('#app'); app.innerHTML='';
+  const c1=document.createElement('section'); c1.className='card';
+  c1.innerHTML=`
+    <h2 class="card-title">Что проверяет задание 8</h2>
+    <p>Поисковый сервер считает страницы, содержащие искомые слова. В таблице даны количества страниц для нескольких запросов, а найти нужно количество для ещё одного запроса. Все запросы выполняются «одновременно» — набор страниц не меняется, поэтому можно рассуждать о множествах страниц как о неподвижных областях.</p>
+    <h3>Обозначения операций</h3>
+    <ul>
+      <li><strong>A | B</strong> — логическое «ИЛИ»: страницы, где есть <strong>хотя бы одно</strong> из слов A, B (объединение множеств).</li>
+      <li><strong>A & B</strong> — логическое «И»: страницы, где есть <strong>оба</strong> слова одновременно (пересечение множеств).</li>
+      <li><strong>m(запрос)</strong> — количество страниц (обычно в тысячах), найденных по запросу.</li>
+    </ul>
+    <div class="note">Скобки задают порядок: <strong>A & (B | C)</strong> — «есть A и есть хотя бы одно из B, C», а <strong>(A & B) | C</strong> — «есть оба A и B, либо есть C». Это разные множества!</div>`;
+  app.appendChild(c1);
+
+  const c2=document.createElement('section'); c2.className='card';
+  c2.innerHTML=`
+    <h2 class="card-title">Два круга: формула включений и исключений</h2>
+    <p>Нарисуем два круга: круг A — страницы со словом A, круг B — со словом B. Пересечение (линза) — страницы, где есть оба слова. Если сложить m(A) + m(B), то линза посчитается <strong>дважды</strong> — поэтому её один раз вычитаем:</p>`;
+  const fb=document.createElement('div'); fb.className='figbox'; fb.innerHTML=twoSVG()+'<div class="figcap">Рис. Два круга: «только A», общая линза A&B, «только B»</div>'; c2.appendChild(fb);
+  const rest=document.createElement('div');
+  rest.innerHTML=`
+    <div class="eq">m(A | B) = m(A) + m(B) − m(A & B)</div>
+    <p>Из этой одной формулы получаются все остальные — достаточно выразить неизвестную величину:</p>
+    <div class="eq">m(A) = m(A | B) − m(B) + m(A & B)</div>
+    <div class="eq">m(A & B) = m(A) + m(B) − m(A | B)</div>
+    <div class="eq">m(A) + m(B) = m(A & B) + m(A | B)</div>
+    <p>Последняя запись («сумма кругов = пересечение + объединение») удобна, когда сумма двух множеств известна из условия: например, если m(A) + m(B) и m(A | B) известны, то пересечение находится сразу.</p>
+    <div class="note note-info"><strong>Почему вычитаем:</strong> страницы из линзы входят и в круг A, и в круг B. При сложении m(A) + m(B) они учтены два раза, а в объединении должны быть один раз — лишний раз убираем вычитанием m(A & B).</div>`;
+  c2.appendChild(rest); app.appendChild(c2);
+
+  const c3=document.createElement('section'); c3.className='card';
+  c3.innerHTML=`
+    <h2 class="card-title">Три круга, все пересекаются: области N1…N7</h2>
+    <p>Когда слов три, рисуем три круга так, что все они попарно пересекаются и есть общая центральная область. Круги разбивают объединение на <strong>семь областей</strong>. Договоримся о нумерации (как в решениях источника):</p>`;
+  const fb3=document.createElement('div'); fb3.className='figbox'; fb3.innerHTML=vennSVG()+LEGEND+'<div class="figcap">Рис. Три круга, все пересекаются</div>'; c3.appendChild(fb3);
+  const r3=document.createElement('div');
+  r3.innerHTML=`
+    <ul>
+      <li><strong>N1</strong> — только круг 1; <strong>N2</strong> — только круг 2; <strong>N3</strong> — только круг 3;</li>
+      <li><strong>N4</strong> — круги 1 и 2, но не 3; <strong>N6</strong> — круги 1 и 3, но не 2; <strong>N7</strong> — круги 2 и 3, но не 1;</li>
+      <li><strong>N5</strong> — центр: все три круга сразу.</li>
+    </ul>
+    <h3>Как читать запросы через области</h3>
+    <div class="eq">m(1) = N1 + N4 + N5 + N6</div>
+    <div class="eq">m(1 & 2) = N4 + N5</div>
+    <div class="eq">m(1 & 2 & 3) = N5</div>
+    <div class="eq">m(1 & (2 | 3)) = N4 + N5 + N6</div>
+    <div class="eq">m(1 | 2 | 3) = N1 + N2 + N3 + N4 + N5 + N6 + N7</div>
+    <p>Типичный приём: из условия известны m(1&2) = N4+N5, m(1&3) = N5+N6 и m(1&(2|3)) = N4+N5+N6. Тогда <strong>N6 = m(1&(2|3)) − m(1&2)</strong>, а <strong>N5 = m(1&3) − N6</strong>. Именно так решаются задания «найди тройное пересечение».</p>
+    <h3>Общая формула включений и исключений для трёх множеств</h3>
+    <div class="eq">m(1|2|3) = m(1)+m(2)+m(3) − m(1&2) − m(1&3) − m(2&3) + m(1&2&3)</div>
+    <div class="note note-warn"><strong>Логика знаков:</strong> одиночные круги складываем; попарные линзы при этом посчитаны дважды — вычитаем; центр вычли три раза после того, как трижды добавили, — возвращаем один раз плюсом.</div>`;
+  c3.appendChild(r3); app.appendChild(c3);
+
+  const c4=document.createElement('section'); c4.className='card';
+  c4.innerHTML=`
+    <h2 class="card-title">Три круга «в линию»: когда одно пересечение пусто</h2>
+    <p>Если по условию какое-то попарное пересечение равно <strong>0</strong> (например, «Индукция & Агроном = 0»), соответствующие круги <strong>не пересекаются</strong>. Тогда картинка упрощается: два крайних круга не имеют общих страниц, а средний пересекается с каждым. Областей всего пять:</p>`;
+  const fb4=document.createElement('div'); fb4.className='figbox'; fb4.innerHTML=lineSVG()+LEGEND+'<div class="figcap">Рис. Три круга в линию: круги 1 и 3 не пересекаются</div>'; c4.appendChild(fb4);
+  const r4=document.createElement('div');
+  r4.innerHTML=`
+    <ul>
+      <li><strong>N1</strong> — только круг 1; <strong>N2</strong> — круги 1 и 2; <strong>N3</strong> — только круг 2; <strong>N4</strong> — круги 2 и 3; <strong>N5</strong> — только круг 3.</li>
+    </ul>
+    <div class="eq">m(1) = N1 + N2;  m(2) = N2 + N3 + N4;  m(3) = N4 + N5</div>
+    <div class="eq">m(1 | 2 | 3) = N1 + N2 + N3 + N4 + N5</div>
+    <p>Приём решения: из m(1) и m(1&2) находим N1; складываем m(1)+m(2) — получаем N1+N2+N3+N4; вычитаем из объединения — получаем N5; затем из m(3) находим N4. Так устроены решения с «линейной» картинкой.</p>
+    <div class="note"><strong>Как выбрать картинку:</strong> есть ненулевые все три попарных пересечения → три пересекающихся круга (N1…N7). Одно из попарных пересечений = 0 → круги «в линию» (N1…N5).</div>`;
+  c4.appendChild(r4); app.appendChild(c4);
+
+  app.appendChild(theoryExample(THEORY[0],1));
+  app.appendChild(theoryExample(THEORY[1],2));
+
+  const cAlg=document.createElement('section'); cAlg.className='card';
+  cAlg.innerHTML=`
+    <h2 class="card-title">Алгоритм решения</h2>
+    <ol>
+      <li>Определи, сколько множеств (кругов) и есть ли нулевое пересечение → выбери схему (N1…N7 или N1…N5).</li>
+      <li>Переведи каждую строку таблицы в сумму областей.</li>
+      <li>Переведи искомый запрос в сумму областей.</li>
+      <li>Вырази нужные области из известных сумм (вычитай уравнения друг из друга).</li>
+      <li>Для двух кругов — сразу применяй формулу включений и исключений или её следствия.</li>
+      <li>Подставь найденные области обратно во все строки таблицы и проверь, что каждая сходится.</li>
+    </ol>`;
+  app.appendChild(cAlg);
+
+  const cErr=document.createElement('section'); cErr.className='card';
+  cErr.innerHTML=`
+    <h2 class="card-title">Типичные ошибки</h2>
+    <ul>
+      <li>❌ Путать «|» и «&»: объединение больше либо равно каждому кругу, пересечение — меньше либо равно.</li>
+      <li>❌ Забывать вычесть пересечение в формуле для двух кругов (получается завышенный ответ).</li>
+      <li>❌ В трёх кругах забывать вернуть центр (+m(1&2&3)) в общей формуле.</li>
+      <li>❌ Считать, что m(1&(2|3)) = m(1&2)+m(1&3): центр N5 тогда посчитан дважды, верно m(1&(2|3)) = m(1&2)+m(1&3)−m(1&2&3).</li>
+      <li>❌ Игнорировать нулевое пересечение и рисовать все круги пересекающимися.</li>
+      <li>❌ Складывать количества страниц из таблицы напрямую, не учитывая, что одни и те же страницы входят в несколько запросов.</li>
+    </ul>
+    <div class="note"><strong>Совет:</strong> после получения ответа всегда восстанавливайте все строки таблицы по найденным областям — ошибка становится видна мгновенно.</div>`;
+  app.appendChild(cErr);
+}
+
+function createTaskElement(task, num, mode){
+  const el=document.createElement('article'); el.className='task';
+  const header=document.createElement('div'); header.className='task-header';
+  const badge=document.createElement('span'); badge.className='task-num'; badge.textContent='Задание '+num+' №'+task.num;
+  header.appendChild(badge); el.appendChild(header);
+  renderCondition(el, task);
+
+  const ig=document.createElement('div'); ig.className='input-group';
+  const label=document.createElement('label'); label.className='input-label'; label.htmlFor='in-'+mode+'-'+task.id; label.textContent='Ваш ответ:';
+  ig.appendChild(label);
+  const input=document.createElement('input'); input.className='input'; input.id='in-'+mode+'-'+task.id; input.type='text';
+  input.autocomplete='off'; input.setAttribute('autocomplete','off'); input.setAttribute('autocorrect','off');
+  input.setAttribute('spellcheck','false'); input.setAttribute('data-lpignore','true'); input.placeholder='Введите число';
+  input.addEventListener('input',e=>{
+    e.target.value=e.target.value.replace(/[^0-9]/g,'');
+    if(mode==='practice1'){ state.answers1[task.id]=e.target.value; input.classList.remove('correct','wrong');
+      el.querySelector('.feedback').classList.remove('show'); el.querySelector('.solution').classList.remove('show'); }
+    else state.answers2[task.id]=e.target.value;
+  });
+  ig.appendChild(input); el.appendChild(ig);
+
+  const row=document.createElement('div'); row.className='btn-row';
+  if(mode==='practice1'){
+    const check=document.createElement('button'); check.className='btn btn-primary'; check.textContent='Проверить';
+    check.addEventListener('click',()=>checkTask1(task.id)); row.appendChild(check);
+    const sol=document.createElement('button'); sol.className='btn btn-secondary'; sol.textContent='Показать решение';
+    sol.addEventListener('click',()=>toggleSolution1(task.id)); row.appendChild(sol);
+  }
+  el.appendChild(row);
+
+  const fb=document.createElement('div'); fb.className='feedback'; fb.id='fb-'+task.id; el.appendChild(fb);
+
+  const solution=document.createElement('div'); solution.className='solution'; solution.id='sol-'+task.id;
+  const st=document.createElement('div'); st.className='solution-title'; st.textContent='Решение:'; solution.appendChild(st);
+  const body=document.createElement('div'); renderSolutionBlocks(body, task.solution); solution.appendChild(body);
+  const ans=document.createElement('p'); ans.style.cssText='margin-top:10px;font-weight:600;color:var(--text)'; ans.textContent='Ответ: '+task.answer;
+  solution.appendChild(ans); solution.appendChild(makeOriginalLink(task.num));
+  el.appendChild(solution);
+  return el;
+}
+function renderPractice(mode){
+  const app=$('#app'); app.innerHTML='';
+  const list = mode==='practice1' ? TASKS.slice(0,10) : TASKS.slice(10,20);
+  const head=document.createElement('div'); head.className='section-head';
+  head.innerHTML='<div><h2 class="section-title">'+(mode==='practice1'?'⚡ Практика 1':'📝 Практика 2')+'</h2><p class="section-desc">'+
+    (mode==='practice1'?'10 заданий. После каждого можно сразу проверить ответ и посмотреть решение.':'10 заданий. Ответы вводите сразу, но проверка — одной кнопкой в конце.')+'</p></div>';
+  app.appendChild(head);
+  list.forEach((t,i)=>app.appendChild(createTaskElement(t,i+1,mode)));
+  if(mode==='practice2'){
+    const b=document.createElement('button'); b.className='btn btn-primary btn-block'; b.style.marginTop='8px';
+    b.textContent='✓ Проверить все ответы'; b.addEventListener('click',checkAllPractice2); app.appendChild(b);
+    const r=document.createElement('div'); r.className='results-panel'; r.id='results-panel-2'; app.appendChild(r);
+  }
+}
+function checkTask1(id){
+  const task=TASKS.find(t=>t.id===id); if(!task) return;
+  const input=$('#in-practice1-'+id), fb=$('#fb-'+id); if(!input||!fb) return;
+  const v=(state.answers1[id]||'').trim();
+  if(!v){ fb.className='feedback show error'; fb.textContent='Введите ответ перед проверкой.'; input.classList.add('wrong'); return; }
+  if(v===task.answer){ fb.className='feedback show success'; fb.textContent='✓ Верно! Отличная работа.'; input.classList.remove('wrong'); input.classList.add('correct'); }
+  else { fb.className='feedback show error'; fb.textContent='✗ Неверно. Правильный ответ: '+task.answer+'. Посмотрите решение.'; input.classList.remove('correct'); input.classList.add('wrong'); }
+}
+function toggleSolution1(id){
+  state.showSolution1[id]=!state.showSolution1[id];
+  const s=$('#sol-'+id); if(s) s.classList.toggle('show', state.showSolution1[id]);
+}
+function checkAllPractice2(){
+  const list=TASKS.slice(10,20); let ok=0;
+  const res=list.map((t,i)=>{ const v=(state.answers2[t.id]||'').trim(); const good=v===t.answer; if(good) ok++; return {i:i+1,t,v:v||'—',good}; });
+  const panel=$('#results-panel-2'); if(!panel) return;
+  panel.innerHTML=''; panel.classList.add('show');
+  const score=document.createElement('div'); score.className='results-score';
+  score.innerHTML='<div class="results-score-num">'+ok+' / 10</div><div class="results-score-label">правильных ответов</div>';
+  panel.appendChild(score);
+  const bar=document.createElement('div'); bar.className='progress-bar'; bar.innerHTML='<div class="progress-fill" style="width:'+(ok*10)+'%"></div>'; panel.appendChild(bar);
+  res.forEach(x=>{
+    const item=document.createElement('div'); item.className='result-item '+(x.good?'correct':'wrong');
+    item.innerHTML='<div class="result-item-head"><span class="result-item-num">Задание '+x.i+' №'+x.t.num+'</span><span class="result-item-status '+(x.good?'correct':'wrong')+'">'+(x.good?'Верно':'Неверно')+'</span></div>'+
+      '<div class="result-item-answers"><strong>Ваш ответ:</strong> '+esc(x.v)+' · <strong>Правильный:</strong> '+esc(x.t.answer)+'</div>';
+    if(!x.good){
+      const sol=document.createElement('div'); sol.className='result-item-solution';
+      renderSolutionBlocks(sol, x.t.solution);
+      const a=document.createElement('p'); a.style.cssText='margin-top:8px;font-weight:600;color:var(--text)'; a.textContent='Ответ: '+x.t.answer;
+      sol.appendChild(a); sol.appendChild(makeOriginalLink(x.t.num)); item.appendChild(sol);
+    }
+    panel.appendChild(item);
+  });
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function switchTab(name){
+  state.currentTab=name;
+  document.querySelectorAll('.tab').forEach(t=>{
+    const on=t.dataset.tab===name; t.classList.toggle('active',on); t.setAttribute('aria-selected',on?'true':'false');
+  });
+  if(name==='theory') renderTheory(); else renderPractice(name);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>switchTab(t.dataset.tab)));
+renderTheory();
+</script>
+</body>
+</html>
