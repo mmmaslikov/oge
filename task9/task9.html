@@ -26,9 +26,9 @@ html,body{
 body{
   padding:16px;
   background:
-    radial-gradient(900px 420px at 8% -70px, rgba(0,113,227,.09), transparent 62%),
-    radial-gradient(760px 380px at 92% -50px, rgba(175,82,222,.07), transparent 62%),
-    radial-gradient(700px 340px at 55% 108%, rgba(255,149,0,.06), transparent 62%),
+    radial-gradient(900px 420px at 6% -80px, rgba(0,113,227,.07), transparent 62%),
+    radial-gradient(760px 380px at 94% -60px, rgba(175,82,222,.06), transparent 62%),
+    radial-gradient(700px 360px at 55% 110%, rgba(255,149,0,.05), transparent 62%),
     var(--bg-soft);
 }
 ::-webkit-scrollbar{width:11px;height:11px}
@@ -71,7 +71,6 @@ code{font-family:inherit;font-size:inherit;font-weight:700;color:var(--text);bac
 .note-info{background:var(--violet-soft);border-left-color:var(--violet)}
 .plate{display:block;width:fit-content;max-width:100%;margin:12px auto;padding:12px 26px;text-align:center;background:var(--accent-soft);border:1.5px dashed var(--accent);border-radius:12px;font-weight:700;font-size:15px;letter-spacing:.03em;color:var(--text)}
 .plate.v{background:var(--violet-soft);border-color:var(--violet)}
-.plate.a{background:var(--amber-soft);border-color:var(--amber)}
 .calc{display:block;width:fit-content;max-width:100%;overflow-x:auto;font-family:"Consolas","Monaco","Courier New",monospace;font-size:13.5px;font-weight:600;line-height:1.85;color:var(--text);background:linear-gradient(180deg,#fbfcff,#f6f9ff);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:12px 16px;margin:10px 0 14px;white-space:pre;text-align:left;hyphens:none}
 .demo-fig{margin:16px 0;padding:14px 12px;border:1px solid var(--border-soft);border-radius:14px;background:linear-gradient(135deg,rgba(0,113,227,.035),rgba(175,82,222,.035));text-align:center}
 .demo-fig svg{max-width:100%;height:auto}
@@ -79,15 +78,23 @@ code{font-family:inherit;font-size:inherit;font-weight:700;color:var(--text);bac
 .legend{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:8px;font-size:12.5px;color:var(--text-soft)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .dotc{width:11px;height:11px;border-radius:50%;display:inline-block}
+
+/* Слот под схему задания */
 .figbox{margin:14px 0 16px}
 .fig-holder{position:relative;border:1.5px dashed var(--border);border-radius:14px;background:linear-gradient(135deg,rgba(0,113,227,.035),rgba(175,82,222,.035));min-height:190px;display:flex;align-items:center;justify-content:center;padding:14px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
-.fig-holder.has-img{border-style:solid;border-color:var(--border-soft);background:var(--bg-card);cursor:zoom-in}
+.fig-holder.loading{background:linear-gradient(100deg,#f3f6fc 20%,#e9f1fb 40%,#f3f6fc 60%);background-size:220% 100%;animation:shimmer 1.5s linear infinite}
+@keyframes shimmer{from{background-position:120% 0}to{background-position:-120% 0}}
+.fig-holder.has-img{border-style:solid;border-color:var(--border-soft);background:var(--bg-card);cursor:zoom-in;animation:none}
 .fig-holder.has-img:hover{border-color:var(--accent);box-shadow:0 6px 18px rgba(0,113,227,.12)}
+.fig-holder.missing{border-color:#f0d9a8;background:linear-gradient(135deg,rgba(255,149,0,.05),rgba(255,149,0,.02));animation:none}
 .fig-img{display:none;max-width:100%;height:auto}
 .fig-holder.has-img .fig-img{display:block}
-.fig-holder.has-img .fig-placeholder{display:none}
-.fig-placeholder{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--text-muted);text-align:center;padding:14px}
-.fig-ph-icon{width:46px;height:46px;border-radius:13px;background:var(--accent-soft);border:1px solid #cfe4fa;display:flex;align-items:center;justify-content:center}
+.fig-holder.has-img .fig-state{display:none}
+.fig-state{display:flex;flex-direction:column;align-items:center;gap:9px;color:var(--text-muted);text-align:center;padding:14px}
+.fig-state-text{font-size:13px;font-weight:600;color:var(--text-soft)}
+.fig-spin{width:26px;height:26px;border-radius:50%;border:3px solid #cfe4fa;border-top-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fig-ph-icon{width:46px;height:46px;border-radius:13px;background:var(--amber-soft);border:1px solid #f3d9a4;display:flex;align-items:center;justify-content:center}
 .fig-ph-title{font-size:14px;font-weight:600;color:var(--text-soft)}
 .fig-ph-sub{font-size:12.5px;color:var(--text-muted)}
 .figcap{font-size:12.5px;color:var(--text-muted);margin-top:8px;text-align:center}
@@ -95,6 +102,7 @@ code{font-family:inherit;font-size:inherit;font-weight:700;color:var(--text);bac
 .figzoom:hover{background:#d9ecfd}
 .figbox.clickable .figzoom{display:inline-block}
 .figbox.clickable{text-align:center}
+
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 20px;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:500;font-family:inherit;cursor:pointer;transition:all .15s;min-height:44px;min-width:44px}
 .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .btn-primary{background:linear-gradient(135deg,var(--accent),#4d9bff);color:#fff;box-shadow:0 6px 16px rgba(0,113,227,.25)}
@@ -219,7 +227,11 @@ code{font-family:inherit;font-size:inherit;font-weight:700;color:var(--text);bac
 </div>
 
 <script>
-/* ================= хелперы блоков ================= */
+/* ===================== формат файлов схем ===================== */
+const FIG_EXT = 'png';                 /* схемы: images/1.png … images/22.png */
+const figPath = n => 'images/' + n + '.' + FIG_EXT;
+
+/* ===================== хелперы блоков ===================== */
 const P=v=>({t:'p',v});
 const CALC=v=>({t:'calc',v});
 const NOTE=(v,k)=>({t:'note',v,k:k||''});
@@ -230,75 +242,7 @@ const DEMO=(svg,cap,legend)=>({t:'demo',svg,cap,legend:legend||''});
 const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML;};
 const $=s=>document.querySelector(s);
 
-/* ================= демонстрационные схемы теории ================= */
-function marker(id,color){
-  return `<marker id="${id}" markerWidth="9" markerHeight="9" refX="7.4" refY="3.2" orient="auto"><path d="M0 0 L7.6 3.2 L0 6.4 z" fill="${color}"/></marker>`;
-}
-function edge(n1,n2,color,mid,dash){
-  const dx=n2[0]-n1[0], dy=n2[1]-n1[1], L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L;
-  const sx=n1[0]+ux*26, sy=n1[1]+uy*26, ex=n2[0]-ux*31, ey=n2[1]-uy*31;
-  return `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${color}" stroke-width="2.2"${dash?' stroke-dasharray="5 5" opacity=".4"':''} marker-end="url(#${mid})"/>`;
-}
-function node(p,letter,fill,stroke,textColor){
-  return `<circle cx="${p[0]}" cy="${p[1]}" r="24" fill="${fill}" stroke="${stroke}" stroke-width="2.4"/>`+
-         `<text x="${p[0]}" y="${p[1]+6}" text-anchor="middle" font-size="17" font-weight="700" fill="${textColor||'#1d1d1f'}" font-family="-apple-system,Segoe UI,Roboto,sans-serif">${letter}</text>`;
-}
-function badge(x,y,text,color){
-  const w=Math.max(50,text.length*8.6+18);
-  return `<rect x="${(x-w/2).toFixed(1)}" y="${y-13}" width="${w.toFixed(1)}" height="25" rx="12.5" fill="#ffffff" stroke="${color}" stroke-width="1.4"/>`+
-         `<text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="${color}" font-family="Consolas,Monaco,monospace">${text}</text>`;
-}
-const BLUE='#0071e3', VIOLET='#af52de', AMBER='#ff9500', GREY='#a1a1a6';
-
-function demoSum(){
-  const A=[60,150],B=[215,60],V=[215,150],G=[215,240],D=[390,100],E=[390,205],J=[555,150];
-  let s=`<svg viewBox="0 0 640 325" width="640" role="img" aria-label="Схема из семи городов: подсчёт путей суммированием"><defs>${marker('mSum',BLUE)}</defs>`;
-  [[A,B],[A,V],[A,G],[B,D],[V,D],[V,E],[G,E],[D,J],[E,J]].forEach(e=>{s+=edge(e[0],e[1],BLUE,'mSum');});
-  s+=node(A,'А','#e8f4fd',BLUE)+node(B,'Б','#e8f4fd',BLUE)+node(V,'В','#e8f4fd',BLUE)+node(G,'Г','#e8f4fd',BLUE)
-    +node(D,'Д','#e8f4fd',BLUE)+node(E,'Е','#e8f4fd',BLUE)+node(J,'Ж','#f7edfd',VIOLET);
-  s+=badge(A[0],A[1]+44,'А = 1',BLUE)+badge(B[0],B[1]+44,'Б = 1',BLUE)+badge(V[0],V[1]+44,'В = 1',BLUE)
-    +badge(G[0],G[1]+44,'Г = 1',BLUE)+badge(D[0],D[1]+44,'Д = 2',BLUE)+badge(E[0],E[1]+44,'Е = 2',BLUE)
-    +badge(J[0],J[1]+44,'Ж = 4',VIOLET);
-  s+=`<text x="320" y="313" text-anchor="middle" font-size="14" font-weight="700" fill="#515154" font-family="Consolas,Monaco,monospace">Ж = Д + Е = 2 + 2 = 4</text>`;
-  return s+'</svg>';
-}
-function demoExclude(){
-  const A=[60,150],B=[215,60],V=[215,150],G=[215,240],D=[390,100],E=[390,205],J=[555,150];
-  let s=`<svg viewBox="0 0 640 325" width="640" role="img" aria-label="Схема с запрещённым городом В"><defs>${marker('mEx',BLUE)}${marker('mExG',GREY)}</defs>`;
-  [[A,V],[V,D],[V,E]].forEach(e=>{s+=edge(e[0],e[1],GREY,'mExG',true);});
-  [[A,B],[A,G],[B,D],[G,E],[D,J],[E,J]].forEach(e=>{s+=edge(e[0],e[1],BLUE,'mEx');});
-  s+=node(A,'А','#e8f4fd',BLUE)+node(B,'Б','#e8f4fd',BLUE)+node(G,'Г','#e8f4fd',BLUE)
-    +node(D,'Д','#e8f4fd',BLUE)+node(E,'Е','#e8f4fd',BLUE)+node(J,'Ж','#f7edfd',VIOLET);
-  s+=`<circle cx="${V[0]}" cy="${V[1]}" r="24" fill="#f0f0f2" stroke="${GREY}" stroke-width="2.2" stroke-dasharray="4 4"/>`+
-     `<text x="${V[0]}" y="${V[1]+6}" text-anchor="middle" font-size="17" font-weight="700" fill="${GREY}" font-family="-apple-system,Segoe UI,Roboto,sans-serif">В</text>`+
-     `<line x1="${V[0]-15}" y1="${V[1]-15}" x2="${V[0]+15}" y2="${V[1]+15}" stroke="#ff3b30" stroke-width="3" stroke-linecap="round"/>`+
-     `<line x1="${V[0]+15}" y1="${V[1]-15}" x2="${V[0]-15}" y2="${V[1]+15}" stroke="#ff3b30" stroke-width="3" stroke-linecap="round"/>`;
-  s+=badge(A[0],A[1]+44,'А = 1',BLUE)+badge(B[0],B[1]+44,'Б = 1',BLUE)+badge(V[0],V[1]+44,'В = 0',GREY)
-    +badge(G[0],G[1]+44,'Г = 1',BLUE)+badge(D[0],D[1]+44,'Д = 1',BLUE)+badge(E[0],E[1]+44,'Е = 1',BLUE)
-    +badge(J[0],J[1]+44,'Ж = 2',VIOLET);
-  s+=`<text x="320" y="313" text-anchor="middle" font-size="14" font-weight="700" fill="#515154" font-family="Consolas,Monaco,monospace">Ж = Д + Е = 1 + 1 = 2</text>`;
-  return s+'</svg>';
-}
-function demoThrough(){
-  const A=[55,155],B=[190,80],V=[190,230],G=[325,155],D=[460,80],E=[460,230],J=[595,155];
-  let s=`<svg viewBox="0 0 660 335" width="660" role="img" aria-label="Схема с обязательным городом Г"><defs>${marker('mThB',BLUE)}${marker('mThV',VIOLET)}</defs>`;
-  [[A,B],[A,V],[B,G],[V,G]].forEach(e=>{s+=edge(e[0],e[1],BLUE,'mThB');});
-  [[G,D],[G,E],[D,J],[E,J]].forEach(e=>{s+=edge(e[0],e[1],VIOLET,'mThV');});
-  s+=node(A,'А','#e8f4fd',BLUE)+node(B,'Б','#e8f4fd',BLUE)+node(V,'В','#e8f4fd',BLUE)
-    +node(D,'Д','#f7edfd',VIOLET)+node(E,'Е','#f7edfd',VIOLET)+node(J,'Ж','#f7edfd',VIOLET);
-  s+=`<circle cx="${G[0]}" cy="${G[1]}" r="27" fill="#fff8eb" stroke="${AMBER}" stroke-width="3.2"/>`+
-     `<text x="${G[0]}" y="${G[1]+6}" text-anchor="middle" font-size="17" font-weight="700" fill="#1d1d1f" font-family="-apple-system,Segoe UI,Roboto,sans-serif">Г</text>`;
-  s+=badge(A[0],A[1]+44,'А = 1',BLUE)+badge(B[0],B[1]+44,'Б = 1',BLUE)+badge(V[0],V[1]+44,'В = 1',BLUE)
-    +badge(G[0],G[1]+46,'А→Г = 2',BLUE);
-  s+=badge(G[0],G[1]-42,'Г = 1',VIOLET)+badge(D[0],D[1]+44,'Д = 1',VIOLET)+badge(E[0],E[1]+44,'Е = 1',VIOLET)
-    +badge(J[0],J[1]+44,'Ж = 2',VIOLET);
-  s+=`<text x="150" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="${BLUE}" font-family="-apple-system,Segoe UI,Roboto,sans-serif">часть 1: от А до Г</text>`;
-  s+=`<text x="500" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="${VIOLET}" font-family="-apple-system,Segoe UI,Roboto,sans-serif">часть 2: от Г до Ж</text>`;
-  s+=`<text x="330" y="322" text-anchor="middle" font-size="15" font-weight="700" fill="#1d1d1f" font-family="Consolas,Monaco,monospace">ответ: 2 · 2 = 4</text>`;
-  return s+'</svg>';
-}
-
-/* ================= данные: вариант №32102328 (дословно) ================= */
+/* ===================== данные: вариант №32102328 (дословно) ===================== */
 const THEORY_TASKS=[
 { n:1,num:43642,type:1,answer:'8',
   condition:[P('На рисунке — схема дорог, связывающих города А, Б, В, Г, Д, Е и К. По каждой дороге можно двигаться только в одном направлении, указанном стрелкой. Сколько существует различных путей из города А в город К?')],
@@ -543,10 +487,10 @@ const TASKS=[
   ]}
 ];
 
-/* ================= состояние ================= */
+/* ===================== состояние ===================== */
 const state={tab:'theory',a1:{},ok1:{},s1:{},a2:{}};
 
-/* ================= рендер ================= */
+/* ===================== рендер блоков ===================== */
 function renderBlocks(container,blocks){
   blocks.forEach(b=>{
     if(b.t==='p'){const p=document.createElement('p');p.innerHTML=b.v.replace(/\n/g,'<br>');container.appendChild(p);}
@@ -588,29 +532,52 @@ function makeOriginalLink(num){
   const a=document.createElement('a');a.className='solution-link';a.target='_blank';a.rel='noopener';
   a.href='https://inf-oge.sdamgia.ru/problem?id='+num;a.textContent='Оригинал задания ↗';return a;
 }
+
+/* ===================== слот под схему (PNG) ===================== */
 function makeFigure(n,num){
   const fig=document.createElement('figure');fig.className='figbox';
-  const holder=document.createElement('div');holder.className='fig-holder';
-  const ph=document.createElement('div');ph.className='fig-placeholder';
-  ph.innerHTML='<div class="fig-ph-icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#0071e3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M7.2 7.1 10.6 15.6M16.8 7.1 13.4 15.6M7.4 6h9.2"/></svg></div>'+
-    '<div class="fig-ph-title">Схема дорог</div><div class="fig-ph-sub">изображение загружается…</div>';
+  const holder=document.createElement('div');holder.className='fig-holder loading';
+
+  const box=document.createElement('div');box.className='fig-state';
+  box.innerHTML='<span class="fig-spin"></span><span class="fig-state-text">Загрузка схемы…</span>';
+
   const img=document.createElement('img');
-  img.className='fig-img';img.loading='lazy';img.decoding='async';img.alt='Схема дорог к заданию №'+num;
-  img.addEventListener('load',()=>{holder.classList.add('has-img');fig.classList.add('clickable');});
-  img.addEventListener('error',()=>{
-    if(img.parentNode)img.parentNode.removeChild(img);
-    ph.querySelector('.fig-ph-sub').textContent='схема пока не добавлена';
+  img.className='fig-img';
+  img.loading='lazy';
+  img.decoding='async';
+  img.alt='Схема дорог к заданию №'+num;
+  img.addEventListener('load',()=>{
+    holder.classList.remove('loading');
+    holder.classList.add('has-img');
+    fig.classList.add('clickable');
+    if(box.parentNode) box.parentNode.removeChild(box);
   });
-  img.src='images/'+n+'.png';
-  holder.appendChild(ph);holder.appendChild(img);fig.appendChild(holder);
+  img.addEventListener('error',()=>{
+    holder.classList.remove('loading');
+    holder.classList.add('missing');
+    if(img.parentNode) img.parentNode.removeChild(img);
+    box.innerHTML='<div class="fig-ph-icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff9500" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M7.2 7.1 10.6 15.6M16.8 7.1 13.4 15.6M7.4 6h9.2"/></svg></div>'+
+      '<div class="fig-ph-title">Схема дорог</div><div class="fig-ph-sub">изображение пока не добавлено</div>';
+  });
+  img.src=figPath(n);
+
+  holder.appendChild(box);
+  holder.appendChild(img);
+  fig.appendChild(holder);
+
   const cap=document.createElement('figcaption');cap.className='figcap';cap.textContent='Схема к заданию №'+num;
   fig.appendChild(cap);
+
   const zoom=document.createElement('button');zoom.className='figzoom';zoom.type='button';zoom.textContent='🔍 Увеличить схему';
   fig.appendChild(zoom);
-  const open=()=>{if(holder.classList.contains('has-img'))openLightbox('images/'+n+'.png','Схема дорог · задание №'+num);};
-  holder.addEventListener('click',open);zoom.addEventListener('click',open);
+
+  const open=()=>{ if(holder.classList.contains('has-img')) openLightbox(figPath(n),'Схема дорог · задание №'+num); };
+  holder.addEventListener('click',open);
+  zoom.addEventListener('click',open);
   return fig;
 }
+
+/* ===================== лайтбокс ===================== */
 function openLightbox(src,title){
   $('#lb-img').src=src;$('#lb-title').textContent=title;$('#lb-open').href=src;
   $('#lightbox').classList.add('show');document.body.style.overflow='hidden';
@@ -620,7 +587,75 @@ $('#lb-close').addEventListener('click',closeLightbox);
 $('#lightbox').addEventListener('click',e=>{if(e.target.id==='lightbox')closeLightbox();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#lightbox').classList.contains('show'))closeLightbox();});
 
-/* ================= теория ================= */
+/* ===================== учебные схемы теории (рисуются кодом) ===================== */
+function marker(id,color){
+  return `<marker id="${id}" markerWidth="9" markerHeight="9" refX="7.4" refY="3.2" orient="auto"><path d="M0 0 L7.6 3.2 L0 6.4 z" fill="${color}"/></marker>`;
+}
+function edge(n1,n2,color,mid,dash){
+  const dx=n2[0]-n1[0],dy=n2[1]-n1[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+  const sx=n1[0]+ux*26,sy=n1[1]+uy*26,ex=n2[0]-ux*31,ey=n2[1]-uy*31;
+  return `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${color}" stroke-width="2.2"${dash?' stroke-dasharray="5 5" opacity=".4"':''} marker-end="url(#${mid})"/>`;
+}
+function node(p,letter,fill,stroke){
+  return `<circle cx="${p[0]}" cy="${p[1]}" r="24" fill="${fill}" stroke="${stroke}" stroke-width="2.4"/>`+
+         `<text x="${p[0]}" y="${p[1]+6}" text-anchor="middle" font-size="17" font-weight="700" fill="#1d1d1f" font-family="-apple-system,Segoe UI,Roboto,sans-serif">${letter}</text>`;
+}
+function badge(x,y,text,color){
+  const w=Math.max(50,text.length*8.6+18);
+  return `<rect x="${(x-w/2).toFixed(1)}" y="${y-13}" width="${w.toFixed(1)}" height="25" rx="12.5" fill="#ffffff" stroke="${color}" stroke-width="1.4"/>`+
+         `<text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="${color}" font-family="Consolas,Monaco,monospace">${text}</text>`;
+}
+const BLUE='#0071e3',VIOLET='#af52de',AMBER='#ff9500',GREY='#a1a1a6';
+
+function demoSum(){
+  const A=[60,150],B=[215,60],V=[215,150],G=[215,240],D=[390,100],E=[390,205],J=[555,150];
+  let s=`<svg viewBox="0 0 640 325" width="640" role="img" aria-label="Схема из семи городов: подсчёт путей суммированием"><defs>${marker('mSum',BLUE)}</defs>`;
+  [[A,B],[A,V],[A,G],[B,D],[V,D],[V,E],[G,E],[D,J],[E,J]].forEach(e=>{s+=edge(e[0],e[1],BLUE,'mSum');});
+  s+=node(A,'А','#e8f4fd',BLUE)+node(B,'Б','#e8f4fd',BLUE)+node(V,'В','#e8f4fd',BLUE)+node(G,'Г','#e8f4fd',BLUE)
+    +node(D,'Д','#e8f4fd',BLUE)+node(E,'Е','#e8f4fd',BLUE)+node(J,'Ж','#f7edfd',VIOLET);
+  s+=badge(A[0],A[1]+44,'А = 1',BLUE)+badge(B[0],B[1]+44,'Б = 1',BLUE)+badge(V[0],V[1]+44,'В = 1',BLUE)
+    +badge(G[0],G[1]+44,'Г = 1',BLUE)+badge(D[0],D[1]+44,'Д = 2',BLUE)+badge(E[0],E[1]+44,'Е = 2',BLUE)
+    +badge(J[0],J[1]+44,'Ж = 4',VIOLET);
+  s+=`<text x="320" y="313" text-anchor="middle" font-size="14" font-weight="700" fill="#515154" font-family="Consolas,Monaco,monospace">Ж = Д + Е = 2 + 2 = 4</text>`;
+  return s+'</svg>';
+}
+function demoExclude(){
+  const A=[60,150],B=[215,60],V=[215,150],G=[215,240],D=[390,100],E=[390,205],J=[555,150];
+  let s=`<svg viewBox="0 0 640 325" width="640" role="img" aria-label="Схема с запрещённым городом В"><defs>${marker('mEx',BLUE)}${marker('mExG',GREY)}</defs>`;
+  [[A,V],[V,D],[V,E]].forEach(e=>{s+=edge(e[0],e[1],GREY,'mExG',true);});
+  [[A,B],[A,G],[B,D],[G,E],[D,J],[E,J]].forEach(e=>{s+=edge(e[0],e[1],BLUE,'mEx');});
+  s+=node(A,'А','#e8f4fd',BLUE)+node(B,'Б','#e8f4fd',BLUE)+node(G,'Г','#e8f4fd',BLUE)
+    +node(D,'Д','#e8f4fd',BLUE)+node(E,'Е','#e8f4fd',BLUE)+node(J,'Ж','#f7edfd',VIOLET);
+  s+=`<circle cx="${V[0]}" cy="${V[1]}" r="24" fill="#f0f0f2" stroke="${GREY}" stroke-width="2.2" stroke-dasharray="4 4"/>`+
+     `<text x="${V[0]}" y="${V[1]+6}" text-anchor="middle" font-size="17" font-weight="700" fill="${GREY}" font-family="-apple-system,Segoe UI,Roboto,sans-serif">В</text>`+
+     `<line x1="${V[0]-15}" y1="${V[1]-15}" x2="${V[0]+15}" y2="${V[1]+15}" stroke="#ff3b30" stroke-width="3" stroke-linecap="round"/>`+
+     `<line x1="${V[0]+15}" y1="${V[1]-15}" x2="${V[0]-15}" y2="${V[1]+15}" stroke="#ff3b30" stroke-width="3" stroke-linecap="round"/>`;
+  s+=badge(A[0],A[1]+44,'А = 1',BLUE)+badge(B[0],B[1]+44,'Б = 1',BLUE)+badge(V[0],V[1]+44,'В = 0',GREY)
+    +badge(G[0],G[1]+44,'Г = 1',BLUE)+badge(D[0],D[1]+44,'Д = 1',BLUE)+badge(E[0],E[1]+44,'Е = 1',BLUE)
+    +badge(J[0],J[1]+44,'Ж = 2',VIOLET);
+  s+=`<text x="320" y="313" text-anchor="middle" font-size="14" font-weight="700" fill="#515154" font-family="Consolas,Monaco,monospace">Ж = Д + Е = 1 + 1 = 2</text>`;
+  return s+'</svg>';
+}
+function demoThrough(){
+  const A=[55,155],B=[190,80],V=[190,230],G=[325,155],D=[460,80],E=[460,230],J=[595,155];
+  let s=`<svg viewBox="0 0 660 335" width="660" role="img" aria-label="Схема с обязательным городом Г"><defs>${marker('mThB',BLUE)}${marker('mThV',VIOLET)}</defs>`;
+  [[A,B],[A,V],[B,G],[V,G]].forEach(e=>{s+=edge(e[0],e[1],BLUE,'mThB');});
+  [[G,D],[G,E],[D,J],[E,J]].forEach(e=>{s+=edge(e[0],e[1],VIOLET,'mThV');});
+  s+=node(A,'А','#e8f4fd',BLUE)+node(B,'Б','#e8f4fd',BLUE)+node(V,'В','#e8f4fd',BLUE)
+    +node(D,'Д','#f7edfd',VIOLET)+node(E,'Е','#f7edfd',VIOLET)+node(J,'Ж','#f7edfd',VIOLET);
+  s+=`<circle cx="${G[0]}" cy="${G[1]}" r="27" fill="#fff8eb" stroke="${AMBER}" stroke-width="3.2"/>`+
+     `<text x="${G[0]}" y="${G[1]+6}" text-anchor="middle" font-size="17" font-weight="700" fill="#1d1d1f" font-family="-apple-system,Segoe UI,Roboto,sans-serif">Г</text>`;
+  s+=badge(A[0],A[1]+44,'А = 1',BLUE)+badge(B[0],B[1]+44,'Б = 1',BLUE)+badge(V[0],V[1]+44,'В = 1',BLUE)
+    +badge(G[0],G[1]+46,'А→Г = 2',BLUE);
+  s+=badge(G[0],G[1]-42,'Г = 1',VIOLET)+badge(D[0],D[1]+44,'Д = 1',VIOLET)+badge(E[0],E[1]+44,'Е = 1',VIOLET)
+    +badge(J[0],J[1]+44,'Ж = 2',VIOLET);
+  s+=`<text x="150" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="${BLUE}" font-family="-apple-system,Segoe UI,Roboto,sans-serif">часть 1: от А до Г</text>`;
+  s+=`<text x="500" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="${VIOLET}" font-family="-apple-system,Segoe UI,Roboto,sans-serif">часть 2: от Г до Ж</text>`;
+  s+=`<text x="330" y="322" text-anchor="middle" font-size="15" font-weight="700" fill="#1d1d1f" font-family="Consolas,Monaco,monospace">ответ: 2 · 2 = 4</text>`;
+  return s+'</svg>';
+}
+
+/* ===================== теория ===================== */
 function renderTheory(){
   const app=$('#app');app.innerHTML='';
 
@@ -736,12 +771,12 @@ function renderTheory(){
   app.appendChild(cErr);
 }
 
-/* ================= задания ================= */
+/* ===================== карточка задания ===================== */
 function createTaskElement(task,num,mode){
   const el=document.createElement('article');el.className='task';
   const header=document.createElement('div');header.className='task-header';
-  const badge=document.createElement('span');badge.className='task-num';badge.textContent='Задание '+num+' №'+task.num;
-  header.appendChild(badge);
+  const badgeEl=document.createElement('span');badgeEl.className='task-num';badgeEl.textContent='Задание '+num+' №'+task.num;
+  header.appendChild(badgeEl);
   const chip=document.createElement('span');chip.className='task-type '+(task.type===1?'t1':'t2');
   chip.textContent=task.type===1?'Тип 1 · подсчёт путей':'Тип 2 · через / не через пункт';
   header.appendChild(chip);el.appendChild(header);
@@ -791,6 +826,8 @@ function createTaskElement(task,num,mode){
   el.appendChild(solution);
   return el;
 }
+
+/* ===================== практика ===================== */
 function renderPractice(mode){
   const app=$('#app');app.innerHTML='';
   const list=mode==='practice1'?TASKS.slice(0,10):TASKS.slice(10,20);
@@ -865,6 +902,8 @@ function checkAllPractice2(){
   });
   panel.scrollIntoView({behavior:'smooth',block:'start'});
 }
+
+/* ===================== вкладки ===================== */
 function switchTab(name){
   state.tab=name;
   document.querySelectorAll('.tab').forEach(t=>{
@@ -880,18 +919,15 @@ renderTheory();
 </html>
 <!--
   СЛУЖЕБНЫЕ ПОМЕТКИ (для владельца сайта, ученикам не показываются):
-  1. Условия и решения всех 22 заданий варианта №32102328 переписаны дословно, включая примечания
-     и оба способа решения там, где они есть в источнике. Сохранены особенности оригинала
-     (например, «город К=М» в №11025 и повтор буквы И в перечне городов №42029).
-  2. Разбивка: теория — задания 1 (№43642) и 2 (№11017); Практика 1 — задания 3–12;
-     Практика 2 — задания 13–22.
-  3. Файлы схем: images/1.svg … images/22.svg, номер = номер задания в варианте
-     (теория — 1.svg и 2.svg). Пока файла нет, слот показывает нейтральную заглушку без пути;
-     как только файл появится, картинка подхватится автоматически, появятся кнопка «Увеличить схему»
-     и просмотр в полноэкранном окне. Ничего в коде менять не нужно.
-  4. Ключ варианта: 8, 16, 21, 6, 16, 12, 22, 20, 7, 20, 12, 18, 14, 5, 14, 14, 16, 9, 7, 5, 7, 13.
-  5. Внесённые правки: убраны упоминания папки images и имён файлов из ученического текста и подписей;
-     шаги алгоритма пронумерованы эмодзи; типичные ошибки маркированы только крестиками;
-     учебные схемы в теории расширены до семи городов и дополнены третьей схемой
-     («путь не проходит через город»).
+  1. Формат схем переведён с SVG на PNG: теперь страница грузит images/1.png … images/22.png,
+     где номер = номер задания в варианте №32102328 (теория — 1.png и 2.png,
+     Практика 1 — 3.png…12.png, Практика 2 — 13.png…22.png).
+     Расширение задано одной константой FIG_EXT в начале скрипта — при необходимости меняется в одном месте.
+  2. Пока файл грузится, слот показывает мягкий скелетон с индикатором «Загрузка схемы…»;
+     после загрузки картинка появляется и включается кнопка «Увеличить схему» и полноэкранный просмотр.
+     Если файла нет — нейтральная заглушка «изображение пока не добавлено» без путей и имён файлов.
+     Все картинки грузятся лениво (loading="lazy", decoding="async"), поэтому длинная страница открывается быстро.
+  3. Учебные схемы в теории рисуются кодом (встроенная графика) и внешних файлов не требуют.
+  4. Условия и решения всех 22 заданий переписаны дословно, включая примечания и оба способа решения.
+  5. Ключ варианта: 8, 16, 21, 6, 16, 12, 22, 20, 7, 20, 12, 18, 14, 5, 14, 14, 16, 9, 7, 5, 7, 13.
 -->
