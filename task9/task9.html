@@ -161,8 +161,20 @@ code{font-family:inherit;font-size:inherit;font-weight:700;color:var(--text);bac
 .counter-chip{font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);border:1px solid #cfe4fa;padding:6px 14px;border-radius:20px;white-space:nowrap}
 .lightbox{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(20,22,28,.82);backdrop-filter:blur(4px);padding:24px}
 .lightbox.show{display:flex}
-.lightbox-inner{background:#fff;border-radius:16px;padding:18px;max-width:min(1100px,94vw);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4)}
-.lightbox-inner img{display:block;max-width:100%;height:auto}
+.lightbox-inner{
+  background:#fff;border-radius:16px;padding:18px;
+  width:min(1000px,94vw);max-height:92vh;overflow:auto;
+  box-shadow:0 20px 60px rgba(0,0,0,.4);
+  display:flex;flex-direction:column;gap:12px;
+}
+.lightbox-inner img{
+  display:block;
+  width:100%;
+  height:min(72vh,700px);
+  object-fit:contain;      
+  object-position:center;  
+  margin:0 auto;
+}
 .lightbox-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
 .lightbox-title{font-size:14px;font-weight:600;color:var(--text)}
 .lightbox-actions{display:flex;gap:8px}
