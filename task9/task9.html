@@ -79,24 +79,26 @@ code{font-family:inherit;font-size:inherit;font-weight:700;color:var(--text);bac
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .dotc{width:11px;height:11px;border-radius:50%;display:inline-block}
 
-/* Слот под схему задания */
+/* ===== Слот под схему: изображение НЕ скрывается через display:none ===== */
 .figbox{margin:14px 0 16px}
 .fig-holder{position:relative;border:1.5px dashed var(--border);border-radius:14px;background:linear-gradient(135deg,rgba(0,113,227,.035),rgba(175,82,222,.035));min-height:190px;display:flex;align-items:center;justify-content:center;padding:14px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
 .fig-holder.loading{background:linear-gradient(100deg,#f3f6fc 20%,#e9f1fb 40%,#f3f6fc 60%);background-size:220% 100%;animation:shimmer 1.5s linear infinite}
 @keyframes shimmer{from{background-position:120% 0}to{background-position:-120% 0}}
-.fig-holder.has-img{border-style:solid;border-color:var(--border-soft);background:var(--bg-card);cursor:zoom-in;animation:none}
+.fig-holder.has-img{border-style:solid;border-color:var(--border-soft);background:var(--bg-card);cursor:zoom-in;animation:none;min-height:0}
 .fig-holder.has-img:hover{border-color:var(--accent);box-shadow:0 6px 18px rgba(0,113,227,.12)}
 .fig-holder.missing{border-color:#f0d9a8;background:linear-gradient(135deg,rgba(255,149,0,.05),rgba(255,149,0,.02));animation:none}
-.fig-img{display:none;max-width:100%;height:auto}
-.fig-holder.has-img .fig-img{display:block}
+.fig-img{display:block;width:100%;max-width:100%;height:auto;opacity:0;transition:opacity .35s ease}
+.fig-holder.has-img .fig-img{opacity:1}
+.fig-state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:var(--text-muted);text-align:center;padding:14px}
 .fig-holder.has-img .fig-state{display:none}
-.fig-state{display:flex;flex-direction:column;align-items:center;gap:9px;color:var(--text-muted);text-align:center;padding:14px}
 .fig-state-text{font-size:13px;font-weight:600;color:var(--text-soft)}
 .fig-spin{width:26px;height:26px;border-radius:50%;border:3px solid #cfe4fa;border-top-color:var(--accent);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .fig-ph-icon{width:46px;height:46px;border-radius:13px;background:var(--amber-soft);border:1px solid #f3d9a4;display:flex;align-items:center;justify-content:center}
 .fig-ph-title{font-size:14px;font-weight:600;color:var(--text-soft)}
 .fig-ph-sub{font-size:12.5px;color:var(--text-muted)}
+.fig-retry{margin-top:4px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:20px;padding:6px 16px;font:600 12.5px inherit;font-family:inherit;cursor:pointer}
+.fig-retry:hover{background:#d9ecfd}
 .figcap{font-size:12.5px;color:var(--text-muted);margin-top:8px;text-align:center}
 .figzoom{display:none;margin:8px auto 0;font-size:12px;color:var(--accent);background:var(--accent-soft);border:1px solid #cfe4fa;border-radius:20px;padding:5px 14px;cursor:pointer;font-family:inherit}
 .figzoom:hover{background:#d9ecfd}
@@ -227,8 +229,8 @@ code{font-family:inherit;font-size:inherit;font-weight:700;color:var(--text);bac
 </div>
 
 <script>
-/* ===================== формат файлов схем ===================== */
-const FIG_EXT = 'png';                 /* схемы: images/1.png … images/22.png */
+/* ===================== формат и путь к схемам ===================== */
+const FIG_EXT = 'png';
 const figPath = n => 'images/' + n + '.' + FIG_EXT;
 
 /* ===================== хелперы блоков ===================== */
@@ -533,36 +535,91 @@ function makeOriginalLink(num){
   a.href='https://inf-oge.sdamgia.ru/problem?id='+num;a.textContent='Оригинал задания ↗';return a;
 }
 
-/* ===================== слот под схему (PNG) ===================== */
+/* ===================== ЗАГРУЗКА СХЕМ (исправлено) =====================
+   Изображение всегда присутствует в потоке (не display:none), поэтому
+   запрос реально уходит в сеть. Ленивая загрузка — через IntersectionObserver
+   по контейнеру, у которого есть реальная высота. Дополнительно: таймаут,
+   состояние ошибки и кнопка «Повторить».                                     */
+const SPINNER_HTML='<span class="fig-spin"></span><span class="fig-state-text">Загрузка схемы…</span>';
+const WARN_ICON='<div class="fig-ph-icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff9500" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".6" fill="#ff9500"/><path d="M10.3 3.9 2.6 17.4A2 2 0 0 0 4.3 20.4h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></div>';
+
+let figObserver=null;
+if('IntersectionObserver' in window){
+  figObserver=new IntersectionObserver((entries,obs)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        obs.unobserve(entry.target);
+        const start=entry.target.__startLoad;
+        if(typeof start==='function') start();
+      }
+    });
+  },{rootMargin:'600px 0px',threshold:0});
+}
+
 function makeFigure(n,num){
   const fig=document.createElement('figure');fig.className='figbox';
   const holder=document.createElement('div');holder.className='fig-holder loading';
 
   const box=document.createElement('div');box.className='fig-state';
-  box.innerHTML='<span class="fig-spin"></span><span class="fig-state-text">Загрузка схемы…</span>';
+  box.innerHTML=SPINNER_HTML;
 
   const img=document.createElement('img');
   img.className='fig-img';
-  img.loading='lazy';
   img.decoding='async';
   img.alt='Схема дорог к заданию №'+num;
-  img.addEventListener('load',()=>{
-    holder.classList.remove('loading');
+
+  let settled=false, timer=null, started=false;
+
+  function clearTimer(){ if(timer){clearTimeout(timer);timer=null;} }
+
+  function succeed(){
+    if(settled) return;
+    settled=true; clearTimer();
+    holder.classList.remove('loading','missing');
     holder.classList.add('has-img');
     fig.classList.add('clickable');
-    if(box.parentNode) box.parentNode.removeChild(box);
+  }
+
+  function fail(message){
+    settled=true; clearTimer();
+    holder.classList.remove('loading','has-img');
+    holder.classList.add('missing');
+    fig.classList.remove('clickable');
+    box.innerHTML=WARN_ICON+
+      '<div class="fig-ph-title">Схема не загрузилась</div>'+
+      '<div class="fig-ph-sub">'+message+'</div>';
+    const retry=document.createElement('button');
+    retry.type='button';retry.className='fig-retry';retry.textContent='Повторить';
+    retry.addEventListener('click',ev=>{
+      ev.stopPropagation();
+      settled=false;
+      holder.classList.remove('missing');
+      holder.classList.add('loading');
+      box.innerHTML=SPINNER_HTML;
+      request(()=>{ img.src=figPath(n)+'?retry='+Date.now(); });
+    });
+    box.appendChild(retry);
+  }
+
+  function request(startSrc){
+    started=true; settled=false;
+    clearTimer();
+    timer=setTimeout(()=>{ if(!settled) fail('Превышено время ожидания. Проверьте соединение и нажмите «Повторить».'); },15000);
+    img.src=startSrc;
+  }
+
+  img.addEventListener('load',()=>{
+    if(img.naturalWidth>0) succeed();
+    else fail('Файл пустой или повреждён.');
   });
   img.addEventListener('error',()=>{
-    holder.classList.remove('loading');
-    holder.classList.add('missing');
-    if(img.parentNode) img.parentNode.removeChild(img);
-    box.innerHTML='<div class="fig-ph-icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff9500" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M7.2 7.1 10.6 15.6M16.8 7.1 13.4 15.6M7.4 6h9.2"/></svg></div>'+
-      '<div class="fig-ph-title">Схема дорог</div><div class="fig-ph-sub">изображение пока не добавлено</div>';
+    fail('Файл images/'+n+'.'+FIG_EXT+' не найден на сервере.');
   });
-  img.src=figPath(n);
 
-  holder.appendChild(box);
+  holder.__startLoad=()=>{ if(!started) request(figPath(n)); };
+
   holder.appendChild(img);
+  holder.appendChild(box);
   fig.appendChild(holder);
 
   const cap=document.createElement('figcaption');cap.className='figcap';cap.textContent='Схема к заданию №'+num;
@@ -571,11 +628,23 @@ function makeFigure(n,num){
   const zoom=document.createElement('button');zoom.className='figzoom';zoom.type='button';zoom.textContent='🔍 Увеличить схему';
   fig.appendChild(zoom);
 
-  const open=()=>{ if(holder.classList.contains('has-img')) openLightbox(figPath(n),'Схема дорог · задание №'+num); };
+  const open=()=>{ if(holder.classList.contains('has-img')) openLightbox(img.currentSrc||img.src,'Схема дорог · задание №'+num); };
   holder.addEventListener('click',open);
   zoom.addEventListener('click',open);
+
+  if(figObserver) figObserver.observe(holder);
+  else request(figPath(n));
+
   return fig;
 }
+
+/* Страховка: если наблюдатель почему-то не сработал, через 8 секунд
+   догружаем все ещё не запрошенные схемы — вечного спиннера не будет. */
+setTimeout(()=>{
+  document.querySelectorAll('.fig-holder.loading').forEach(h=>{
+    if(typeof h.__startLoad==='function') h.__startLoad();
+  });
+},8000);
 
 /* ===================== лайтбокс ===================== */
 function openLightbox(src,title){
@@ -587,7 +656,7 @@ $('#lb-close').addEventListener('click',closeLightbox);
 $('#lightbox').addEventListener('click',e=>{if(e.target.id==='lightbox')closeLightbox();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#lightbox').classList.contains('show'))closeLightbox();});
 
-/* ===================== учебные схемы теории (рисуются кодом) ===================== */
+/* ===================== учебные схемы теории ===================== */
 function marker(id,color){
   return `<marker id="${id}" markerWidth="9" markerHeight="9" refX="7.4" refY="3.2" orient="auto"><path d="M0 0 L7.6 3.2 L0 6.4 z" fill="${color}"/></marker>`;
 }
@@ -909,6 +978,7 @@ function switchTab(name){
   document.querySelectorAll('.tab').forEach(t=>{
     const on=t.dataset.tab===name;t.classList.toggle('active',on);t.setAttribute('aria-selected',on?'true':'false');
   });
+  if(figObserver) figObserver.disconnect();
   if(name==='theory')renderTheory();else renderPractice(name);
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -918,16 +988,15 @@ renderTheory();
 </body>
 </html>
 <!--
-  СЛУЖЕБНЫЕ ПОМЕТКИ (для владельца сайта, ученикам не показываются):
-  1. Формат схем переведён с SVG на PNG: теперь страница грузит images/1.png … images/22.png,
-     где номер = номер задания в варианте №32102328 (теория — 1.png и 2.png,
-     Практика 1 — 3.png…12.png, Практика 2 — 13.png…22.png).
-     Расширение задано одной константой FIG_EXT в начале скрипта — при необходимости меняется в одном месте.
-  2. Пока файл грузится, слот показывает мягкий скелетон с индикатором «Загрузка схемы…»;
-     после загрузки картинка появляется и включается кнопка «Увеличить схему» и полноэкранный просмотр.
-     Если файла нет — нейтральная заглушка «изображение пока не добавлено» без путей и имён файлов.
-     Все картинки грузятся лениво (loading="lazy", decoding="async"), поэтому длинная страница открывается быстро.
-  3. Учебные схемы в теории рисуются кодом (встроенная графика) и внешних файлов не требуют.
-  4. Условия и решения всех 22 заданий переписаны дословно, включая примечания и оба способа решения.
+  СЛУЖЕБНЫЕ ПОМЕТКИ (для владельца сайта):
+  1. Причина вечной загрузки устранена: раньше <img> имел display:none и loading="lazy".
+     Браузер не загружает ленивые изображения, которые не отображаются, поэтому load/error
+     не срабатывали никогда. Теперь картинка всегда в потоке (прозрачность вместо display:none),
+     а отложенная загрузка реализована через IntersectionObserver по контейнеру .fig-holder.
+  2. Добавлены: таймаут 15 с на запрос, состояние ошибки с текстом и кнопкой «Повторить»
+     (повтор идёт с обходом кэша), а также страховочная догрузка через 8 с.
+  3. Пути не менялись и были корректны: images/1.png … images/22.png рядом с task9.html.
+     Номер файла = номер задания в варианте №32102328 (теория — 1 и 2).
+  4. При переключении вкладок наблюдатель отключается (disconnect), утечек и дублей запросов нет.
   5. Ключ варианта: 8, 16, 21, 6, 16, 12, 22, 20, 7, 20, 12, 18, 14, 5, 14, 14, 16, 9, 7, 5, 7, 13.
 -->
