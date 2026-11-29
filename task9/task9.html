@@ -601,13 +601,13 @@ function makeFigure(n,num){
     if(img.parentNode)img.parentNode.removeChild(img);
     ph.querySelector('.fig-ph-sub').textContent='схема пока не добавлена';
   });
-  img.src='images/'+n+'.svg';
+  img.src='images/'+n+'.png';
   holder.appendChild(ph);holder.appendChild(img);fig.appendChild(holder);
   const cap=document.createElement('figcaption');cap.className='figcap';cap.textContent='Схема к заданию №'+num;
   fig.appendChild(cap);
   const zoom=document.createElement('button');zoom.className='figzoom';zoom.type='button';zoom.textContent='🔍 Увеличить схему';
   fig.appendChild(zoom);
-  const open=()=>{if(holder.classList.contains('has-img'))openLightbox('images/'+n+'.svg','Схема дорог · задание №'+num);};
+  const open=()=>{if(holder.classList.contains('has-img'))openLightbox('images/'+n+'.png','Схема дорог · задание №'+num);};
   holder.addEventListener('click',open);zoom.addEventListener('click',open);
   return fig;
 }
