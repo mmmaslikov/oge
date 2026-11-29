@@ -79,31 +79,27 @@ code{font-family:inherit;font-size:inherit;font-weight:700;color:var(--text);bac
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .dotc{width:11px;height:11px;border-radius:50%;display:inline-block}
 
-/* ===== Слот под схему: изображение НЕ скрывается через display:none ===== */
-.figbox{margin:14px 0 16px}
-.fig-holder{position:relative;border:1.5px dashed var(--border);border-radius:14px;background:linear-gradient(135deg,rgba(0,113,227,.035),rgba(175,82,222,.035));min-height:190px;display:flex;align-items:center;justify-content:center;padding:14px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+/* Слот под схему: компактный, по центру задания */
+.figbox{margin:12px auto 14px;max-width:520px;text-align:center}
+.fig-holder{position:relative;border:1.5px dashed var(--border);border-radius:12px;background:linear-gradient(135deg,rgba(0,113,227,.035),rgba(175,82,222,.035));min-height:96px;display:flex;align-items:center;justify-content:center;padding:10px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
 .fig-holder.loading{background:linear-gradient(100deg,#f3f6fc 20%,#e9f1fb 40%,#f3f6fc 60%);background-size:220% 100%;animation:shimmer 1.5s linear infinite}
 @keyframes shimmer{from{background-position:120% 0}to{background-position:-120% 0}}
 .fig-holder.has-img{border-style:solid;border-color:var(--border-soft);background:var(--bg-card);cursor:zoom-in;animation:none;min-height:0}
 .fig-holder.has-img:hover{border-color:var(--accent);box-shadow:0 6px 18px rgba(0,113,227,.12)}
 .fig-holder.missing{border-color:#f0d9a8;background:linear-gradient(135deg,rgba(255,149,0,.05),rgba(255,149,0,.02));animation:none}
-.fig-img{display:block;width:100%;max-width:100%;height:auto;opacity:0;transition:opacity .35s ease}
+.fig-img{display:block;width:auto;max-width:100%;max-height:280px;height:auto;margin:0 auto;opacity:0;transition:opacity .35s ease}
 .fig-holder.has-img .fig-img{opacity:1}
-.fig-state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:var(--text-muted);text-align:center;padding:14px}
 .fig-holder.has-img .fig-state{display:none}
-.fig-state-text{font-size:13px;font-weight:600;color:var(--text-soft)}
-.fig-spin{width:26px;height:26px;border-radius:50%;border:3px solid #cfe4fa;border-top-color:var(--accent);animation:spin .8s linear infinite}
+.fig-state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--text-muted);text-align:center;padding:8px}
+.fig-state-text{font-size:12.5px;font-weight:600;color:var(--text-soft)}
+.fig-spin{width:22px;height:22px;border-radius:50%;border:3px solid #cfe4fa;border-top-color:var(--accent);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.fig-ph-icon{width:46px;height:46px;border-radius:13px;background:var(--amber-soft);border:1px solid #f3d9a4;display:flex;align-items:center;justify-content:center}
-.fig-ph-title{font-size:14px;font-weight:600;color:var(--text-soft)}
-.fig-ph-sub{font-size:12.5px;color:var(--text-muted)}
-.fig-retry{margin-top:4px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:20px;padding:6px 16px;font:600 12.5px inherit;font-family:inherit;cursor:pointer}
+.fig-ph-icon{width:36px;height:36px;border-radius:10px;background:var(--amber-soft);border:1px solid #f3d9a4;display:flex;align-items:center;justify-content:center}
+.fig-ph-title{font-size:13px;font-weight:600;color:var(--text-soft)}
+.fig-ph-sub{font-size:12px;color:var(--text-muted)}
+.fig-retry{margin-top:2px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:20px;padding:5px 14px;font:600 12px inherit;font-family:inherit;cursor:pointer}
 .fig-retry:hover{background:#d9ecfd}
-.figcap{font-size:12.5px;color:var(--text-muted);margin-top:8px;text-align:center}
-.figzoom{display:none;margin:8px auto 0;font-size:12px;color:var(--accent);background:var(--accent-soft);border:1px solid #cfe4fa;border-radius:20px;padding:5px 14px;cursor:pointer;font-family:inherit}
-.figzoom:hover{background:#d9ecfd}
-.figbox.clickable .figzoom{display:inline-block}
-.figbox.clickable{text-align:center}
+.figcap{font-size:12.5px;color:var(--text-muted);margin-top:7px;text-align:center}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 20px;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:500;font-family:inherit;cursor:pointer;transition:all .15s;min-height:44px;min-width:44px}
 .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -184,7 +180,9 @@ code{font-family:inherit;font-size:inherit;font-weight:700;color:var(--text);bac
   .plate{font-size:13px;padding:10px 16px}
   .results-panel{padding:16px}
   .results-score-num{font-size:40px}
-  .fig-holder{min-height:150px;padding:10px}
+  .figbox{max-width:100%}
+  .fig-holder{min-height:76px;padding:8px}
+  .fig-img{max-height:210px}
   .demo-fig{padding:10px 6px}
 }
 </style>
@@ -535,13 +533,9 @@ function makeOriginalLink(num){
   a.href='https://inf-oge.sdamgia.ru/problem?id='+num;a.textContent='Оригинал задания ↗';return a;
 }
 
-/* ===================== ЗАГРУЗКА СХЕМ (исправлено) =====================
-   Изображение всегда присутствует в потоке (не display:none), поэтому
-   запрос реально уходит в сеть. Ленивая загрузка — через IntersectionObserver
-   по контейнеру, у которого есть реальная высота. Дополнительно: таймаут,
-   состояние ошибки и кнопка «Повторить».                                     */
+/* ===================== слот под схему (PNG) ===================== */
 const SPINNER_HTML='<span class="fig-spin"></span><span class="fig-state-text">Загрузка схемы…</span>';
-const WARN_ICON='<div class="fig-ph-icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ff9500" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".6" fill="#ff9500"/><path d="M10.3 3.9 2.6 17.4A2 2 0 0 0 4.3 20.4h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></div>';
+const WARN_ICON='<div class="fig-ph-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff9500" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".6" fill="#ff9500"/><path d="M10.3 3.9 2.6 17.4A2 2 0 0 0 4.3 20.4h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></div>';
 
 let figObserver=null;
 if('IntersectionObserver' in window){
@@ -568,23 +562,19 @@ function makeFigure(n,num){
   img.decoding='async';
   img.alt='Схема дорог к заданию №'+num;
 
-  let settled=false, timer=null, started=false;
-
+  let settled=false,timer=null,started=false;
   function clearTimer(){ if(timer){clearTimeout(timer);timer=null;} }
 
   function succeed(){
     if(settled) return;
-    settled=true; clearTimer();
+    settled=true;clearTimer();
     holder.classList.remove('loading','missing');
     holder.classList.add('has-img');
-    fig.classList.add('clickable');
   }
-
   function fail(message){
-    settled=true; clearTimer();
+    settled=true;clearTimer();
     holder.classList.remove('loading','has-img');
     holder.classList.add('missing');
-    fig.classList.remove('clickable');
     box.innerHTML=WARN_ICON+
       '<div class="fig-ph-title">Схема не загрузилась</div>'+
       '<div class="fig-ph-sub">'+message+'</div>';
@@ -596,25 +586,18 @@ function makeFigure(n,num){
       holder.classList.remove('missing');
       holder.classList.add('loading');
       box.innerHTML=SPINNER_HTML;
-      request(()=>{ img.src=figPath(n)+'?retry='+Date.now(); });
+      request(figPath(n)+'?retry='+Date.now());
     });
     box.appendChild(retry);
   }
-
-  function request(startSrc){
-    started=true; settled=false;
-    clearTimer();
-    timer=setTimeout(()=>{ if(!settled) fail('Превышено время ожидания. Проверьте соединение и нажмите «Повторить».'); },15000);
-    img.src=startSrc;
+  function request(src){
+    started=true;settled=false;clearTimer();
+    timer=setTimeout(()=>{ if(!settled) fail('Проверьте соединение и нажмите «Повторить».'); },15000);
+    img.src=src;
   }
 
-  img.addEventListener('load',()=>{
-    if(img.naturalWidth>0) succeed();
-    else fail('Файл пустой или повреждён.');
-  });
-  img.addEventListener('error',()=>{
-    fail('Файл images/'+n+'.'+FIG_EXT+' не найден на сервере.');
-  });
+  img.addEventListener('load',()=>{ if(img.naturalWidth>0) succeed(); else fail('Файл пустой или повреждён.'); });
+  img.addEventListener('error',()=>fail('Файл схемы не найден на сервере.'));
 
   holder.__startLoad=()=>{ if(!started) request(figPath(n)); };
 
@@ -625,28 +608,21 @@ function makeFigure(n,num){
   const cap=document.createElement('figcaption');cap.className='figcap';cap.textContent='Схема к заданию №'+num;
   fig.appendChild(cap);
 
-  const zoom=document.createElement('button');zoom.className='figzoom';zoom.type='button';zoom.textContent='🔍 Увеличить схему';
-  fig.appendChild(zoom);
+  holder.addEventListener('click',()=>{
+    if(holder.classList.contains('has-img')) openLightbox(img.currentSrc||img.src,'Схема дорог · задание №'+num);
+  });
 
-  const open=()=>{ if(holder.classList.contains('has-img')) openLightbox(img.currentSrc||img.src,'Схема дорог · задание №'+num); };
-  holder.addEventListener('click',open);
-  zoom.addEventListener('click',open);
-
-  if(figObserver) figObserver.observe(holder);
-  else request(figPath(n));
-
+  if(figObserver) figObserver.observe(holder); else request(figPath(n));
   return fig;
 }
 
-/* Страховка: если наблюдатель почему-то не сработал, через 8 секунд
-   догружаем все ещё не запрошенные схемы — вечного спиннера не будет. */
 setTimeout(()=>{
   document.querySelectorAll('.fig-holder.loading').forEach(h=>{
     if(typeof h.__startLoad==='function') h.__startLoad();
   });
 },8000);
 
-/* ===================== лайтбокс ===================== */
+/* ===================== просмотр схемы ===================== */
 function openLightbox(src,title){
   $('#lb-img').src=src;$('#lb-title').textContent=title;$('#lb-open').href=src;
   $('#lightbox').classList.add('show');document.body.style.overflow='hidden';
@@ -989,14 +965,14 @@ renderTheory();
 </html>
 <!--
   СЛУЖЕБНЫЕ ПОМЕТКИ (для владельца сайта):
-  1. Причина вечной загрузки устранена: раньше <img> имел display:none и loading="lazy".
-     Браузер не загружает ленивые изображения, которые не отображаются, поэтому load/error
-     не срабатывали никогда. Теперь картинка всегда в потоке (прозрачность вместо display:none),
-     а отложенная загрузка реализована через IntersectionObserver по контейнеру .fig-holder.
-  2. Добавлены: таймаут 15 с на запрос, состояние ошибки с текстом и кнопкой «Повторить»
-     (повтор идёт с обходом кэша), а также страховочная догрузка через 8 с.
-  3. Пути не менялись и были корректны: images/1.png … images/22.png рядом с task9.html.
-     Номер файла = номер задания в варианте №32102328 (теория — 1 и 2).
-  4. При переключении вкладок наблюдатель отключается (disconnect), утечек и дублей запросов нет.
+  1. Кнопка «Увеличить схему» удалена. Просмотр в полном размере остался по клику на саму картинку
+     (курсор-лупа), закрывается кнопкой «Закрыть», кликом по фону или клавишей Esc.
+  2. Область под схему уменьшена вдвое: контейнер .figbox ограничен шириной 520px и стоит по центру
+     задания (margin: auto), минимальная высота слота 96px вместо 190px, сама картинка ограничена
+     max-height: 280px (на телефоне 210px) и центрируется внутри слота.
+  3. Файлы схем: images/1.png … images/22.png, номер = номер задания в варианте №32102328
+     (теория — 1.png и 2.png). Загрузка ленивая через IntersectionObserver по контейнеру,
+     есть таймаут 15 с, состояние ошибки и кнопка «Повторить», страховочная догрузка через 8 с.
+  4. Условия и решения всех 22 заданий переписаны дословно, включая примечания и оба способа решения.
   5. Ключ варианта: 8, 16, 21, 6, 16, 12, 22, 20, 7, 20, 12, 18, 14, 5, 14, 14, 16, 9, 7, 5, 7, 13.
 -->
