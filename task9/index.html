@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ОГЭ Информатика — Задание 9. Анализирование информации, представленной в виде схем</title>
+<style>
+:root{
+  --bg:#ffffff; --bg-soft:#f5f5f7; --bg-card:#ffffff;
+  --text:#1d1d1f; --text-soft:#515154; --text-muted:#86868b;
+  --border:#d2d2d7; --border-soft:#e8e8ed;
+  --accent:#0071e3; --accent-hover:#0077ed; --accent-soft:#e8f4fd;
+  --violet:#af52de; --violet-soft:#f7edfd;
+  --amber:#ff9500; --amber-soft:#fff8eb;
+  --success:#34c759; --success-soft:#eafaf1;
+  --error:#ff3b30; --error-soft:#fff0ef;
+  --radius:16px; --radius-sm:12px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.04);
+  --shadow:0 4px 12px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,system-ui,sans-serif;
+  color:var(--text);background:var(--bg-soft);line-height:1.6;-webkit-font-smoothing:antialiased;
+}
+body{
+  padding:16px;
+  background:
+    radial-gradient(900px 420px at 8% -70px, rgba(0,113,227,.09), transparent 62%),
+    radial-gradient(760px 380px at 92% -50px, rgba(175,82,222,.07), transparent 62%),
+    radial-gradient(700px 340px at 55% 108%, rgba(255,149,0,.06), transparent 62%),
+    var(--bg-soft);
+}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--bg-soft);border-radius:8px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--accent),#6fa8f5);border-radius:8px;border:2px solid var(--bg-soft)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--accent-hover),var(--accent))}
+*{scrollbar-width:thin;scrollbar-color:var(--accent) var(--bg-soft)}
+.container{max-width:1000px;margin:0 auto}
+.header{background:var(--bg-card);border-radius:var(--radius);padding:28px;margin-bottom:20px;box-shadow:var(--shadow-sm);border:1px solid var(--border-soft)}
+.header-title{font-size:29px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px;line-height:1.25}
+.header-sub{color:var(--text-soft);font-size:15px}
+.header-meta{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px;font-size:13px;color:var(--text-muted)}
+.header-meta span{display:flex;align-items:center;gap:6px}
+.tabs{position:sticky;top:10px;z-index:40;display:flex;gap:8px;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);padding:8px;border-radius:var(--radius);margin-bottom:20px;box-shadow:var(--shadow-sm);border:1px solid var(--border-soft);overflow-x:auto}
+.tab{flex:1;min-width:140px;padding:12px 16px;border:none;background:transparent;border-radius:var(--radius-sm);font-size:14px;font-weight:500;color:var(--text-soft);cursor:pointer;transition:all .2s;font-family:inherit;white-space:nowrap}
+.tab:hover{background:var(--bg-soft);color:var(--text)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.active{background:linear-gradient(135deg,var(--accent),#4d9bff);color:#fff;box-shadow:0 6px 16px rgba(0,113,227,.28)}
+.card{background:var(--bg-card);border-radius:var(--radius);padding:26px;margin-bottom:16px;box-shadow:var(--shadow-sm);border:1px solid var(--border-soft);animation:rise .4s ease both}
+.task{animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card-title{font-size:22px;font-weight:700;margin-bottom:16px;letter-spacing:-.01em}
+h3{font-size:17px;font-weight:600;margin:20px 0 10px;color:var(--text)}
+p{margin-bottom:12px;color:var(--text-soft)}
+p:last-child{margin-bottom:0}
+ul,ol{margin:10px 0 14px 24px;color:var(--text-soft)}
+li{margin-bottom:7px}
+strong{color:var(--text);font-weight:600}
+code{font-family:inherit;font-size:inherit;font-weight:700;color:var(--text);background:transparent;padding:0}
+.card p,.task-text,.solution p,.result-item-solution p,li{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.steps{list-style:none;margin:12px 0 4px;padding:0}
+.steps li{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;color:var(--text-soft)}
+.steps .num{flex-shrink:0;font-size:17px;line-height:1.5}
+.errs{list-style:none;margin:12px 0 4px;padding:0}
+.errs li{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;color:var(--text-soft)}
+.errs .mark{flex-shrink:0}
+.note{background:var(--accent-soft);border-left:3px solid var(--accent);padding:14px 18px;border-radius:10px;margin:16px 0;font-size:14px;color:var(--text);text-align:justify}
+.note-warn{background:var(--amber-soft);border-left-color:var(--amber)}
+.note-success{background:var(--success-soft);border-left-color:var(--success)}
+.note-info{background:var(--violet-soft);border-left-color:var(--violet)}
+.plate{display:block;width:fit-content;max-width:100%;margin:12px auto;padding:12px 26px;text-align:center;background:var(--accent-soft);border:1.5px dashed var(--accent);border-radius:12px;font-weight:700;font-size:15px;letter-spacing:.03em;color:var(--text)}
+.plate.v{background:var(--violet-soft);border-color:var(--violet)}
+.plate.a{background:var(--amber-soft);border-color:var(--amber)}
+.calc{display:block;width:fit-content;max-width:100%;overflow-x:auto;font-family:"Consolas","Monaco","Courier New",monospace;font-size:13.5px;font-weight:600;line-height:1.85;color:var(--text);background:linear-gradient(180deg,#fbfcff,#f6f9ff);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:12px 16px;margin:10px 0 14px;white-space:pre;text-align:left;hyphens:none}
+.demo-fig{margin:16px 0;padding:14px 12px;border:1px solid var(--border-soft);border-radius:14px;background:linear-gradient(135deg,rgba(0,113,227,.035),rgba(175,82,222,.035));text-align:center}
+.demo-fig svg{max-width:100%;height:auto}
+.demo-cap{font-size:13px;color:var(--text-soft);margin-top:10px;text-align:center;line-height:1.55}
+.legend{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:8px;font-size:12.5px;color:var(--text-soft)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dotc{width:11px;height:11px;border-radius:50%;display:inline-block}
+.figbox{margin:14px 0 16px}
+.fig-holder{position:relative;border:1.5px dashed var(--border);border-radius:14px;background:linear-gradient(135deg,rgba(0,113,227,.035),rgba(175,82,222,.035));min-height:190px;display:flex;align-items:center;justify-content:center;padding:14px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.fig-holder.has-img{border-style:solid;border-color:var(--border-soft);background:var(--bg-card);cursor:zoom-in}
+.fig-holder.has-img:hover{border-color:var(--accent);box-shadow:0 6px 18px rgba(0,113,227,.12)}
+.fig-img{display:none;max-width:100%;height:auto}
+.fig-holder.has-img .fig-img{display:block}
+.fig-holder.has-img .fig-placeholder{display:none}
+.fig-placeholder{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--text-muted);text-align:center;padding:14px}
+.fig-ph-icon{width:46px;height:46px;border-radius:13px;background:var(--accent-soft);border:1px solid #cfe4fa;display:flex;align-items:center;justify-content:center}
+.fig-ph-title{font-size:14px;font-weight:600;color:var(--text-soft)}
+.fig-ph-sub{font-size:12.5px;color:var(--text-muted)}
+.figcap{font-size:12.5px;color:var(--text-muted);margin-top:8px;text-align:center}
+.figzoom{display:none;margin:8px auto 0;font-size:12px;color:var(--accent);background:var(--accent-soft);border:1px solid #cfe4fa;border-radius:20px;padding:5px 14px;cursor:pointer;font-family:inherit}
+.figzoom:hover{background:#d9ecfd}
+.figbox.clickable .figzoom{display:inline-block}
+.figbox.clickable{text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 20px;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:500;font-family:inherit;cursor:pointer;transition:all .15s;min-height:44px;min-width:44px}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#4d9bff);color:#fff;box-shadow:0 6px 16px rgba(0,113,227,.25)}
+.btn-primary:hover{transform:translateY(-1px)}
+.btn-secondary{background:var(--bg-soft);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--border-soft)}
+.btn-block{width:100%}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.task{background:var(--bg-card);border-radius:var(--radius);padding:22px;margin-bottom:16px;border:1px solid var(--border-soft);box-shadow:var(--shadow-sm)}
+.task-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.task-num{font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:4px 12px;border-radius:20px}
+.task-type{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 10px;border-radius:20px}
+.task-type.t1{color:#0a5bb5;background:var(--accent-soft);border:1px solid #cfe4fa}
+.task-type.t2{color:#8b34b8;background:var(--violet-soft);border:1px solid #e9cdf7}
+.task-text{color:var(--text);font-size:15px;margin-bottom:12px;line-height:1.65}
+.input-group{margin-top:14px}
+.input-label{display:block;font-size:13px;font-weight:500;color:var(--text-soft);margin-bottom:6px}
+.input{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:15px;font-family:inherit;background:var(--bg-card);color:var(--text);transition:border-color .15s,box-shadow .15s;min-height:44px}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.input.correct{border-color:var(--success);background:var(--success-soft)}
+.input.wrong{border-color:var(--error);background:var(--error-soft)}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:var(--radius-sm);font-size:14px;display:none}
+.feedback.show{display:block}
+.feedback.success{background:var(--success-soft);color:#1b7a3d;border:1px solid #b7ebc9}
+.feedback.error{background:var(--error-soft);color:#c41e14;border:1px solid #f5c6c2}
+.solution{margin-top:12px;padding:16px 18px;background:var(--bg-soft);border-radius:var(--radius-sm);border-left:3px solid var(--accent);font-size:14px;line-height:1.7;display:none}
+.solution.show{display:block}
+.solution-title{font-weight:600;margin-bottom:8px;color:var(--text)}
+.solution p{margin-bottom:10px}
+.solution .calc{background:var(--bg-card);font-size:13px}
+.solution-link{display:inline-block;margin-top:12px;font-size:12px;color:var(--text-muted);text-decoration:none}
+.solution-link:hover{color:var(--accent);text-decoration:underline}
+.results-panel{background:var(--bg-card);border-radius:var(--radius);padding:24px;margin-top:20px;border:1px solid var(--border-soft);box-shadow:var(--shadow);display:none}
+.results-panel.show{display:block}
+.results-score{text-align:center;padding:22px;background:linear-gradient(135deg,var(--accent-soft),var(--violet-soft));border-radius:var(--radius-sm);margin-bottom:16px}
+.results-score-num{font-size:52px;font-weight:700;color:var(--accent);line-height:1}
+.results-score-label{font-size:14px;color:var(--text-soft);margin-top:6px}
+.progress-bar{height:7px;background:var(--border-soft);border-radius:4px;overflow:hidden;margin:12px 0}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--violet));transition:width .35s}
+.result-item{padding:14px 16px;border-radius:var(--radius-sm);margin-bottom:8px;border:1px solid var(--border);font-size:14px}
+.result-item.correct{background:var(--success-soft);border-color:#b7ebc9}
+.result-item.wrong{background:var(--error-soft);border-color:#f5c6c2}
+.result-item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px}
+.result-item-num{font-weight:600;color:var(--text)}
+.result-item-status{font-size:12px;font-weight:600;padding:3px 10px;border-radius:12px}
+.result-item-status.correct{background:var(--success);color:#fff}
+.result-item-status.wrong{background:var(--error);color:#fff}
+.result-item-answers{font-size:13px;color:var(--text-soft)}
+.result-item-solution{margin-top:10px;font-size:13px;color:var(--text-soft);line-height:1.7}
+.result-item-solution p{margin-bottom:8px}
+.result-item-solution .calc{font-size:12px;background:var(--bg-card)}
+.footer{text-align:center;padding:20px;font-size:13px;color:var(--text-muted);margin-top:20px}
+.footer a{color:var(--accent);text-decoration:none}
+.footer a:hover{text-decoration:underline}
+.section-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.section-title{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.section-desc{font-size:14px;color:var(--text-muted)}
+.counter-chip{font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);border:1px solid #cfe4fa;padding:6px 14px;border-radius:20px;white-space:nowrap}
+.lightbox{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(20,22,28,.82);backdrop-filter:blur(4px);padding:24px}
+.lightbox.show{display:flex}
+.lightbox-inner{background:#fff;border-radius:16px;padding:18px;max-width:min(1100px,94vw);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.lightbox-inner img{display:block;max-width:100%;height:auto}
+.lightbox-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.lightbox-title{font-size:14px;font-weight:600;color:var(--text)}
+.lightbox-actions{display:flex;gap:8px}
+.lb-btn{border:1px solid var(--border);background:var(--bg-soft);color:var(--text);border-radius:10px;padding:8px 14px;font:500 13px inherit;font-family:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.lb-btn:hover{background:var(--border-soft)}
+.lb-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media(max-width:640px){
+  body{padding:10px}
+  .header{padding:20px}
+  .header-title{font-size:22px}
+  .card{padding:18px}
+  .task{padding:16px}
+  .tab{min-width:112px;padding:10px 12px;font-size:13px}
+  .calc{font-size:12px;padding:10px 12px}
+  .plate{font-size:13px;padding:10px 16px}
+  .results-panel{padding:16px}
+  .results-score-num{font-size:40px}
+  .fig-holder{min-height:150px;padding:10px}
+  .demo-fig{padding:10px 6px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <h1 class="header-title">Задание 9. Анализирование информации, представленной в виде схем</h1>
+    <p class="header-sub">Подготовка к ОГЭ по информатике · 9 класс</p>
+    <div class="header-meta">
+      <span>👨‍🏫 Учитель: Масликов М.М.</span>
+      <span>⏱ Время: 2 урока (80 мин)</span>
+      <span>📚 20 заданий + 2 разбора</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="theory" role="tab" aria-selected="true">📖 Теория</button>
+    <button class="tab" data-tab="practice1" role="tab" aria-selected="false">⚡ Практика 1</button>
+    <button class="tab" data-tab="practice2" role="tab" aria-selected="false">📝 Практика 2</button>
+  </nav>
+
+  <main id="app"></main>
+
+  <footer class="footer">
+    <p>Практические задания оформлены по материалам <a href="https://inf-oge.sdamgia.ru" target="_blank" rel="noopener">Решу ОГЭ (Сдам ГИА)</a></p>
+    <p style="margin-top:6px">© 2026 · Учебный материал для подготовки к ОГЭ</p>
+  </footer>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр схемы">
+  <div class="lightbox-inner">
+    <div class="lightbox-bar">
+      <span class="lightbox-title" id="lb-title">Схема дорог</span>
+      <span class="lightbox-actions">
+        <a class="lb-btn" id="lb-open" href="#" target="_blank" rel="noopener">Открыть в новой вкладке ↗</a>
+        <button class="lb-btn primary" id="lb-close">Закрыть ✕</button>
+      </span>
+    </div>
+    <img id="lb-img" src="" alt="Схема дорог, увеличенное изображение">
+  </div>
+</div>
+
+<script>
+/* ================= хелперы блоков ================= */
+const P=v=>({t:'p',v});
+const CALC=v=>({t:'calc',v});
+const NOTE=(v,k)=>({t:'note',v,k:k||''});
+const PLATE=(v,k)=>({t:'plate',v,k:k||''});
+const STEPS=v=>({t:'steps',v});
+const ERRS=v=>({t:'errs',v});
+const DEMO=(svg,cap,legend)=>({t:'demo',svg,cap,legend:legend||''});
+const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML;};
+const $=s=>document.querySelector(s);
+
+/* ================= демонстрационные схемы теории ================= */
+function marker(id,color){
+  return `<marker id="${id}" markerWidth="9" markerHeight="9" refX="7.4" refY="3.2" orient="auto"><path d="M0 0 L7.6 3.2 L0 6.4 z" fill="${color}"/></marker>`;
+}
+function edge(n1,n2,color,mid,dash){
+  const dx=n2[0]-n1[0], dy=n2[1]-n1[1], L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L;
+  const sx=n1[0]+ux*26, sy=n1[1]+uy*26, ex=n2[0]-ux*31, ey=n2[1]-uy*31;
+  return `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${color}" stroke-width="2.2"${dash?' stroke-dasharray="5 5" opacity=".4"':''} marker-end="url(#${mid})"/>`;
+}
+function node(p,letter,fill,stroke,textColor){
+  return `<circle cx="${p[0]}" cy="${p[1]}" r="24" fill="${fill}" stroke="${stroke}" stroke-width="2.4"/>`+
+         `<text x="${p[0]}" y="${p[1]+6}" text-anchor="middle" font-size="17" font-weight="700" fill="${textColor||'#1d1d1f'}" font-family="-apple-system,Segoe UI,Roboto,sans-serif">${letter}</text>`;
+}
+function badge(x,y,text,color){
+  const w=Math.max(50,text.length*8.6+18);
+  return `<rect x="${(x-w/2).toFixed(1)}" y="${y-13}" width="${w.toFixed(1)}" height="25" rx="12.5" fill="#ffffff" stroke="${color}" stroke-width="1.4"/>`+
+         `<text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="700" fill="${color}" font-family="Consolas,Monaco,monospace">${text}</text>`;
+}
+const BLUE='#0071e3', VIOLET='#af52de', AMBER='#ff9500', GREY='#a1a1a6';
+
+function demoSum(){
+  const A=[60,150],B=[215,60],V=[215,150],G=[215,240],D=[390,100],E=[390,205],J=[555,150];
+  let s=`<svg viewBox="0 0 640 325" width="640" role="img" aria-label="Схема из семи городов: подсчёт путей суммированием"><defs>${marker('mSum',BLUE)}</defs>`;
+  [[A,B],[A,V],[A,G],[B,D],[V,D],[V,E],[G,E],[D,J],[E,J]].forEach(e=>{s+=edge(e[0],e[1],BLUE,'mSum');});
+  s+=node(A,'А','#e8f4fd',BLUE)+node(B,'Б','#e8f4fd',BLUE)+node(V,'В','#e8f4fd',BLUE)+node(G,'Г','#e8f4fd',BLUE)
+    +node(D,'Д','#e8f4fd',BLUE)+node(E,'Е','#e8f4fd',BLUE)+node(J,'Ж','#f7edfd',VIOLET);
+  s+=badge(A[0],A[1]+44,'А = 1',BLUE)+badge(B[0],B[1]+44,'Б = 1',BLUE)+badge(V[0],V[1]+44,'В = 1',BLUE)
+    +badge(G[0],G[1]+44,'Г = 1',BLUE)+badge(D[0],D[1]+44,'Д = 2',BLUE)+badge(E[0],E[1]+44,'Е = 2',BLUE)
+    +badge(J[0],J[1]+44,'Ж = 4',VIOLET);
+  s+=`<text x="320" y="313" text-anchor="middle" font-size="14" font-weight="700" fill="#515154" font-family="Consolas,Monaco,monospace">Ж = Д + Е = 2 + 2 = 4</text>`;
+  return s+'</svg>';
+}
+function demoExclude(){
+  const A=[60,150],B=[215,60],V=[215,150],G=[215,240],D=[390,100],E=[390,205],J=[555,150];
+  let s=`<svg viewBox="0 0 640 325" width="640" role="img" aria-label="Схема с запрещённым городом В"><defs>${marker('mEx',BLUE)}${marker('mExG',GREY)}</defs>`;
+  [[A,V],[V,D],[V,E]].forEach(e=>{s+=edge(e[0],e[1],GREY,'mExG',true);});
+  [[A,B],[A,G],[B,D],[G,E],[D,J],[E,J]].forEach(e=>{s+=edge(e[0],e[1],BLUE,'mEx');});
+  s+=node(A,'А','#e8f4fd',BLUE)+node(B,'Б','#e8f4fd',BLUE)+node(G,'Г','#e8f4fd',BLUE)
+    +node(D,'Д','#e8f4fd',BLUE)+node(E,'Е','#e8f4fd',BLUE)+node(J,'Ж','#f7edfd',VIOLET);
+  s+=`<circle cx="${V[0]}" cy="${V[1]}" r="24" fill="#f0f0f2" stroke="${GREY}" stroke-width="2.2" stroke-dasharray="4 4"/>`+
+     `<text x="${V[0]}" y="${V[1]+6}" text-anchor="middle" font-size="17" font-weight="700" fill="${GREY}" font-family="-apple-system,Segoe UI,Roboto,sans-serif">В</text>`+
+     `<line x1="${V[0]-15}" y1="${V[1]-15}" x2="${V[0]+15}" y2="${V[1]+15}" stroke="#ff3b30" stroke-width="3" stroke-linecap="round"/>`+
+     `<line x1="${V[0]+15}" y1="${V[1]-15}" x2="${V[0]-15}" y2="${V[1]+15}" stroke="#ff3b30" stroke-width="3" stroke-linecap="round"/>`;
+  s+=badge(A[0],A[1]+44,'А = 1',BLUE)+badge(B[0],B[1]+44,'Б = 1',BLUE)+badge(V[0],V[1]+44,'В = 0',GREY)
+    +badge(G[0],G[1]+44,'Г = 1',BLUE)+badge(D[0],D[1]+44,'Д = 1',BLUE)+badge(E[0],E[1]+44,'Е = 1',BLUE)
+    +badge(J[0],J[1]+44,'Ж = 2',VIOLET);
+  s+=`<text x="320" y="313" text-anchor="middle" font-size="14" font-weight="700" fill="#515154" font-family="Consolas,Monaco,monospace">Ж = Д + Е = 1 + 1 = 2</text>`;
+  return s+'</svg>';
+}
+function demoThrough(){
+  const A=[55,155],B=[190,80],V=[190,230],G=[325,155],D=[460,80],E=[460,230],J=[595,155];
+  let s=`<svg viewBox="0 0 660 335" width="660" role="img" aria-label="Схема с обязательным городом Г"><defs>${marker('mThB',BLUE)}${marker('mThV',VIOLET)}</defs>`;
+  [[A,B],[A,V],[B,G],[V,G]].forEach(e=>{s+=edge(e[0],e[1],BLUE,'mThB');});
+  [[G,D],[G,E],[D,J],[E,J]].forEach(e=>{s+=edge(e[0],e[1],VIOLET,'mThV');});
+  s+=node(A,'А','#e8f4fd',BLUE)+node(B,'Б','#e8f4fd',BLUE)+node(V,'В','#e8f4fd',BLUE)
+    +node(D,'Д','#f7edfd',VIOLET)+node(E,'Е','#f7edfd',VIOLET)+node(J,'Ж','#f7edfd',VIOLET);
+  s+=`<circle cx="${G[0]}" cy="${G[1]}" r="27" fill="#fff8eb" stroke="${AMBER}" stroke-width="3.2"/>`+
+     `<text x="${G[0]}" y="${G[1]+6}" text-anchor="middle" font-size="17" font-weight="700" fill="#1d1d1f" font-family="-apple-system,Segoe UI,Roboto,sans-serif">Г</text>`;
+  s+=badge(A[0],A[1]+44,'А = 1',BLUE)+badge(B[0],B[1]+44,'Б = 1',BLUE)+badge(V[0],V[1]+44,'В = 1',BLUE)
+    +badge(G[0],G[1]+46,'А→Г = 2',BLUE);
+  s+=badge(G[0],G[1]-42,'Г = 1',VIOLET)+badge(D[0],D[1]+44,'Д = 1',VIOLET)+badge(E[0],E[1]+44,'Е = 1',VIOLET)
+    +badge(J[0],J[1]+44,'Ж = 2',VIOLET);
+  s+=`<text x="150" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="${BLUE}" font-family="-apple-system,Segoe UI,Roboto,sans-serif">часть 1: от А до Г</text>`;
+  s+=`<text x="500" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="${VIOLET}" font-family="-apple-system,Segoe UI,Roboto,sans-serif">часть 2: от Г до Ж</text>`;
+  s+=`<text x="330" y="322" text-anchor="middle" font-size="15" font-weight="700" fill="#1d1d1f" font-family="Consolas,Monaco,monospace">ответ: 2 · 2 = 4</text>`;
+  return s+'</svg>';
+}
+
+/* ================= данные: вариант №32102328 (дословно) ================= */
+const THEORY_TASKS=[
+{ n:1,num:43642,type:1,answer:'8',
+  condition:[P('На рисунке — схема дорог, связывающих города А, Б, В, Г, Д, Е и К. По каждой дороге можно двигаться только в одном направлении, указанном стрелкой. Сколько существует различных путей из города А в город К?')],
+  solution:[
+    P('Количество путей до города X = количество путей добраться в любой из тех городов, из которых есть дорога в Х.'),
+    P('С помощью этого наблюдения посчитаем последовательно количество путей до каждого из городов:'),
+    CALC('А = 1;\nБ = А = 1;\nВ = А + Б = 1 + 1 = 2;\nД = А = 1;\nГ = А + Д = 1 + 1 = 2;\nЕ = Б + В = 1 + 2 = 3;\nЖ = Д + Г = 1 + 2 = 3;\nК = Ж + Е + В = 8;')
+  ]},
+{ n:2,num:11017,type:2,answer:'16',
+  condition:[P('На рисунке — схема дорог, связывающих города А, Б, В, Г, Д, Е, Ж, К, Л, М, Н, П. По каждой дороге можно двигаться только в одном направлении, указанном стрелкой.'),
+             P('Сколько существует различных путей из города А в город П, проходящих через город Н?')],
+  solution:[
+    P('Количество путей до города П равно сумме путей в каждый из тех городов, из которых есть дорога в П. С помощью этого наблюдения посчитаем последовательно количество путей до каждого из городов, кроме тех, которые не проходят через город Н:'),
+    CALC('А = 1\nБ = А = 1\nД = А = 1\nГ = А + Б = 1 + 1 = 2\nВ = Б + Г = 1 + 2 = 3\nЕ = Г + Д = 2 + 1 = 3\nЖ = В + Г + Е = 3 + 2 + 3 = 8\nН = Ж = 8\nМ = Н = 8 (так как ищем пути проходящие через город Н)\nЛ = М = 8\nП = Л + М = 16.'),
+    P('Приведем другое решение.'),
+    P('Заметим, что путь из города А в город П обязательно должен проходить через город Ж. По условию задачи путь должен также проходить через город Н. Тогда количество путей из города А в город П, проходящих через город Н, равно произведению количества путей из города А в город Ж, количества путей из города Ж в город Н и количества путей из города Н в город П.'),
+    P('Найдем количество путей из города А в город Ж:'),
+    CALC('А = 1\nБ = А = 1\nД = А = 1\nГ = А + Б = 1 + 1 = 2\nВ = Б + Г = 1 + 2 = 3\nЕ = Г + Д = 2 + 1 = 3\nЖ = В + Г + Е = 3 + 2 + 3 = 8.'),
+    P('Из города Ж в город Н ведет только один путь.'),
+    P('Найдем количество путей из города Н в город П (при этом Н — исходный пункт):'),
+    CALC('Н = 1\nМ = Н = 1\nЛ = М = 1\nП = Л + Н = 2.'),
+    P('Тогда количество путей из города А в город П, проходящих через город Н, равно 8 · 1 · 2 = 16.')
+  ]}
+];
+
+const TASKS=[
+{ id:1,n:3,num:11019,type:2,answer:'21',
+  condition:[P('На рисунке — схема дорог, связывающих города А, Б, В, Г, Д, Е, Ж, К, Л, М, Н, П. По каждой дороге можно двигаться только в одном направлении, указанном стрелкой.'),
+             P('Сколько существует различных путей из города А в город П, проходящих через город Е?')],
+  solution:[
+    P('Количество путей до города Х = количество путей добраться в любой из тех городов, из которых есть дорога в Х. При этом, если путь не должен проходить через какой-то город, нужно просто не учитывать этот город при подсчете сумм. А если город, наоборот, обязательно должен лежать на пути, тогда для городов, в которые из нужного города идут дороги, в суммах нужно брать только этот город.'),
+    P('С помощью этого наблюдения посчитаем последовательно количество путей до каждого из городов:'),
+    CALC('А = 1.\nБ = А = 1.\nГ = А + Б = 2.\nД = А = 1.\nВ = Б + Г = 3.\nЕ = Г + Д = 3.\nЖ = Е = 3. (В и Г не учитываем, поскольку в этих вершинах не проходим через Е).\nК = Ж = 3.\nН = Ж = 3.\nМ = Ж + Н = 6.\nЛ = К + Ж + М = 12.\nП = К + Л + М = 21.'),
+    NOTE('<strong>Примечание.</strong> Необходимо найти количество различных путей из города А в город П, проходящих через город Е.'),
+    P('Приведем другое решение.'),
+    P('Заметим, что путь из города А в город П обязательно должен проходить через город Ж. По условию задачи путь должен также проходить через город Е. Тогда количество путей из города А в город П, проходящих через город Е, равно произведению количества путей из города А в город Е, количества путей из города Е в город Ж и количества путей из города Ж в город П.'),
+    P('Найдем количество путей из города А в город Е:'),
+    CALC('А = 1.\nБ = А = 1.\nГ = А + Б = 2.\nД = А = 1.\nВ = Б + Г = 3.\nЕ = Г + Д = 3.'),
+    P('Из города Е в город Ж есть только один путь.'),
+    P('Найдем количество путей из города Ж в город П (при этом Ж — исходный пункт):'),
+    CALC('Ж = 1.\nК = Ж = 1.\nН = Ж = 1.\nМ = Ж + Н = 2.\nЛ = К + Ж + М = 4.\nП = К + Л + М = 7.'),
+    P('Тогда количество путей из города А в город П, проходящих через город Е, равно 3 · 1 · 7 = 21.')
+  ]},
+{ id:2,n:4,num:18039,type:1,answer:'6',
+  condition:[P('На рисунке — схема дорог, связывающих города А, Б, В, Г, Д, Е, К. По каждой дороге можно двигаться только в одном направлении, указанном стрелкой. Сколько существует различных путей из города А в город К?')],
+  solution:[
+    P('Количество путей до города X = количество путей добраться в любой из тех городов, из которых есть дорога в Х.'),
+    P('С помощью этого наблюдения посчитаем последовательно количество путей до каждого из городов:'),
+    CALC('А = 1;\nБ = А = 1;\nГ = А = 1;\nВ = Б + Г = 1 + 1 = 2;\nД = Б = 1;\nЕ = Г = 1;\nК = Б + В + Г + Д + Е = 1 + 2 + 1 + 1 + 1 = 6.')
+  ]},
+{ id:3,n:5,num:18177,type:2,answer:'16',
+  condition:[P('На рисунке — схема дорог, связывающих города А, Б, В, Г, Д, Е, Ж, З, И, К и Л. По каждой дороге можно двигаться только в одном направлении, указанном стрелкой. Сколько существует различных путей из города А в город Л, проходящих через город Г?')],
+  solution:[
+    P('Количество путей до города X = количество путей добраться в любой из тех городов, из которых есть дорога в X.'),
+    P('При этом если путь должен не проходить через какой-то город, нужно просто не учитывать этот город при подсчете сумм. А если город наоборот обязательно должен лежать на пути, тогда для городов, в которые из нужного города идут дороги, в суммах нужно брать только этот город.'),
+    P('С помощью этого наблюдения посчитаем последовательно количество путей до каждого из городов:'),
+    CALC('А = 1;\nБ = А = 1;\nВ = А + Б = 1 + 1 = 2;\nД = А = 1;\nГ = А + В + Д = 1 + 2 + 1 = 4;\nЖ = Г = 4; (Д не учитываем, поскольку путь должен проходить через Г)\nЗ = Г + Ж = 4 + 4 = 8; (В и Е не учитываем, поскольку путь должен проходить через Г)\nК = Ж = 4;\nЛ = Ж + З + К = 4 + 8 + 4 = 16. (И не учитываем, поскольку путь должен проходить через Г)'),
+    P('Приведем другое решение.'),
+    P('Количество путей из города А в город Л, проходящих через город Г, равно произведению количества путей из города А в город Г и количества путей из города Г в город Л.'),
+    P('Найдем количество путей из города А в город Г:'),
+    CALC('А = 1;\nБ = А = 1;\nВ = А + Б = 1 + 1 = 2;\nД = А = 1;\nГ = А + В + Д = 1 + 2 + 1 = 4;'),
+    P('Найдем количество путей из города Г в город Л (при этом Г — исходный пункт):'),
+    CALC('Г = 1;\nЖ = Г = 1;\nЗ = Г + Ж = 1 + 1 = 2;\nК = Ж = 1;\nЛ = Ж + З + К = 1 + 2 + 1 = 4;'),
+    P('Тогда количество путей из города А в город Л, проходящих через город Г, равно 4 · 4 = 16.')
+  ]},
+{ id:4,n:6,num:35586,type:1,answer:'12',
+  condition:[P('На рисунке — схема дорог, связывающих населенные пункты A, B, C, D, E, F, G. По каждой дороге можно двигаться только в одном направлении, указанном стрелкой. Сколько существует различных путей из населенного пункта A в населенный пункт G?')],
+  solution:[
+    P('Количество путей до города X = количество путей добраться в любой из тех городов, из которых есть дорога в Х.'),
+    P('С помощью этого наблюдения посчитаем последовательно количество путей до каждого из городов:'),
+    CALC('A = 1;\nB = A = 1;\nD = А = 1;\nC = A + D = 2;\nE = A + B + C + D = 1 + 1 + 2 + 1 = 5;\nF = B + E = 1 + 5 = 6;\nG = D + E + F = 1 + 5 + 6 = 12.')
+  ]},
+{ id:5,n:7,num:16017,type:1,answer:'22',
+  condition:[P('На рисунке — схема дорог, связывающих города А, Б, В, Г, Д, Е, Ж, З, И, К и Л. По каждой дороге можно двигаться только в одном направлении, указанном стрелкой. Сколько существует различных путей из города А в город Л?')],
+  solution:[
+    P('Количество путей до города X = количество путей добраться в любой из тех городов, из которых есть дорога в Х.'),
+    P('С помощью этого наблюдения посчитаем последовательно количество путей до каждого из городов:'),
+    CALC('А = 1;\nБ = А = 1;\nВ = А + Б = 1 + 1 = 2;\nД = А = 1;\nГ = А + Д = 1 + 1 = 2;\nЕ = Б + В = 1 + 2 = 3;\nЖ = Д + Г = 1 + 2 = 3;\nЗ = В + Г + Е + Ж = 2 + 2 + 3 + 3 = 10;\nИ = Е = 3;\nК = Ж = 3;\nЛ = Е + Ж + З + И + К = 3 + 3 + 10 + 3 + 3 = 22.')
+  ]},
+{ id:6,n:8,num:10251,type:2,answer:'20',
+  condition:[P('На рисунке — схема дорог, связывающих города А, Б, В, Г, Д, Е, Ж, З, И. По каждой дороге можно двигаться только в одном направлении, указанном стрелкой. Сколько существует различных путей, ведущих из города А в город И, проходящих через город В?')],
+  solution:[
+    P('Количество путей до города Х = количество путей добраться в любой из тех городов, из которых есть дорога в Х.'),
+    P('При этом, если путь не должен проходить через какой-то город, нужно просто не учитывать этот город при подсчете сумм. А если город, наоборот, обязательно должен лежать на пути, тогда для городов, в которые из нужного города идут дороги, в суммах нужно брать только этот город.'),
+    P('С помощью этого наблюдения посчитаем последовательно количество путей до каждого из городов:'),
+    CALC('А = 1.\nБ = А = 1.\nД = А = 1.\nГ = А + Д = 2.\nВ = А + Б + Г = 4.\nЕ = В = 4 (Б не учитываем, поскольку путь должен проходить через город В).\nЗ = В = 4. (Г и Д не учитываем, поскольку путь должен проходить через город В)\nЖ = В + Е + З = 12.\nИ = Е + Ж + З = 20.'),
+    NOTE('<strong>Примечание.</strong> Необходимо найти количество различных путей из города А в город И, проходящих через город В.'),
+    P('Приведем другое решение.'),
+    P('Количество путей из города А в город И, проходящих через город В, равно произведению количества путей из города А в город В и количества путей из города В в город И.'),
+    P('Найдем количество путей из города А в город В:'),
+    CALC('А = 1.\nБ = А = 1.\nД = А = 1.\nГ = А + Д = 2.\nВ = А + Б + Г = 4.'),
+    P('Найдем количество путей из города В в город И (при этом В — исходный пункт):'),
+    CALC('В = 1.\nЕ = В = 1.\nЗ = В = 1.\nЖ = В + Е + З = 3.\nИ = Е + Ж + З = 5.'),
+    P('Тогда количество путей из города А в город И, проходящих через город В, равно 4 · 5 = 20.')
+  ]},
+{ id:7,n:9,num:43722,type:1,answer:'7',
+  condition:[P('На рисунке — схема дорог, связывающих города A, B, C, D, E, F, G. По каждой дороге можно двигаться только в одном направлении, указанном стрелкой. Сколько существует различных путей из города A в город D?')],
+  solution:[
+    P('Количество путей до города X = количество путей добраться в любой из тех городов, из которых есть дорога в Х.'),
+    P('С помощью этого наблюдения посчитаем последовательно количество путей до каждого из городов:'),
+    CALC('A = 1;\nF = A = 1;\nG = F = 1;\nE = F + G = 2;\nB = A + E = 3;\nC = B + E = 5;\nD = C + E = 7.')
+  ]},
+{ id:8,n:10,num:10258,type:2,answer:'20',
+  condition:[P('На рисунке — схема дорог, связывающих города А, Б, В, Г, Д, Е, Ж, И, К, Л. По каждой дороге можно двигаться только в одном направлении, указанном стрелкой. Сколько существует различных путей из пункта А в пункт Л, проходящих через пункт Е?')],
+  solution:[
+    P('Количество путей до города Х = количество путей добраться в любой из тех городов, из которых есть дорога в Х.'),
+    P('При этом, если путь не должен проходить через какой-то город, нужно просто не учитывать этот город при подсчете сумм. А если город, наоборот, обязательно должен лежать на пути, тогда для городов, в которые из нужного города идут дороги, в суммах нужно брать только этот город.'),
+    P('С помощью этого наблюдения посчитаем последовательно количество путей до каждого из городов:'),
+    CALC('А = 1.\nБ = А = В = 1.\nЖ = Б = 1\nГ = А + Б + В + Ж = 4\nД = Ж = 1\nИ = Г + В = 5.\nЕ = Д + Г + И = 10.\nК = Е = 10. (И и В не учитываем, поскольку путь должен проходить через город Е).\nЛ = К + Е = 20. (Д и Ж не учитываем, поскольку путь должен проходить через город Е).'),
+    NOTE('<strong>Примечание.</strong> Необходимо найти количество различных путей из города А в город Л, проходящих через город Е.'),
+    P('Приведем другое решение.'),
+    P('Количество путей из пункта А в пункт Л, проходящих через пункт Е, равно произведению количества путей из пункта А в пункт Е и количества путей из пункта Е в пункт Л.'),
+    P('Найдем количество путей из пункта А в пункт Е:'),
+    CALC('А = 1.\nБ = А = В = 1.\nЖ = Б = 1\nГ = А + Б + В + Ж = 4\nД = Ж = 1\nИ = Г + В = 5.\nЕ = Д + Г + И = 10.'),
+    P('Найдем количество путей из пункта Е в пункт Л (при этом Е — исходный пункт):'),
+    CALC('Е = 1.\nК = Е = 1.\nД = Е + К = 2.'),
+    P('Тогда количество путей из пункта А в пункт Л, проходящих через пункт Е, равно 10 · 2 = 20.')
+  ]},
+{ id:9,n:11,num:10245,type:2,answer:'12',
+  condition:[P('На рисунке — схема дорог, связывающих города А, Б, В, Г, Д, Е, Ж, З и И. По каждой дороге можно двигаться только в одном направлении, указанном стрелкой. Сколько существует различных путей из города А в город И, проходящих через город В?')],
+  solution:[
+    P('Количество путей до города Х = количество путей добраться в любой из тех городов, из которых есть дорога в Х.'),
+    P('При этом если путь должен не проходить через какой-то город, нужно просто не учитывать этот город при подсчете сумм. А если город наоборот обязательно должен лежать на пути, тогда для городов, в которые из нужного города идут дороги, в суммах нужно брать только этот город.'),
+    P('С помощью этого наблюдения посчитаем последовательно количество путей до каждого из городов:'),
+    CALC('А = 1\nБ = А = 1\nД = А = 1\nГ = А + Д = 1 + 1 = 2\nВ = А + Б + Г = 4\nЕ = В = 4 (Б не учитываем, поскольку путь должен проходить через В)\nЖ = В + Е = 4 + 4 = 8 (Г, Д, З не учитываем, поскольку путь должен проходить через В)\nЗ = 0 (поскольку в З не ведет ни одна дорога из В)\nИ = Е + Ж = 4 + 8 = 12.'),
+    P('Приведем другое решение.'),
+    P('Количество путей из города А в город И, проходящих через город В, равно произведению количества путей из города А в город В и количества путей из города В в город И.'),
+    P('Найдем количество путей из города А в город В:'),
+    CALC('А = 1\nБ = А = 1\nД = А = 1\nГ = А + Д = 1 + 1 = 2\nВ = А + Б + Г = 4.'),
+    P('Найдем количество путей из города В в город И (при этом В — исходный пункт):'),
+    CALC('В = 1\nЕ = В = 1\nЖ = В + Е = 1 + 1 = 2\nИ = Е + Ж = 1 + 2 = 3.'),
+    P('Тогда количество путей из города А в город И, проходящих через город В, равно 4 · 3 = 12.'),
+    NOTE('<strong>Примечание.</strong> Необходимо найти количество различных путей из города А в город И, проходящих через город В.')
+  ]},
+{ id:10,n:12,num:42029,type:1,answer:'18',
+  condition:[P('На рисунке — схема дорог, связывающих города А, Б, В, Г, Д, Е, И, Ж, З, И, К. По каждой дороге можно двигаться только в одном направлении, указанном стрелкой. Сколько существует различных путей из города А в город К?')],
+  solution:[
+    P('Количество путей до города X = количество путей добраться в любой из тех городов, из которых есть дорога в Х.'),
+    P('С помощью этого наблюдения посчитаем последовательно количество путей до каждого из городов:'),
+    CALC('А = 1;\nБ = А = 1;\nГ = А = 1;\nВ = А + Б = 2;\nД = Б + В = 3;\nЕ = В + Г = 3;\nЖ = Д + Е = 6;\nЗ = Ж = 6;\nИ = Ж = 6;\nК = З + И + Ж = 18.')
+  ]},
+{ id:11,n:13,num:18278,type:1,answer:'14',
+  condition:[P('На рисунке — схема дорог, связывающих города А, B, C, D, E, G, H, F. По каждой дороге можно двигаться только в одном направлении, указанном стрелкой. Сколько существует различных путей из города A в город D?')],
+  solution:[
+    P('Количество путей до города X = количество путей добраться в любой из тех городов, из которых есть дорога в Х.'),
+    P('При этом если путь должен не проходить через какой-то город, нужно просто не учитывать этот город при подсчете сумм. А если город наоборот обязательно должен лежать на пути, тогда для городов, в которые из нужного города идут дороги, в суммах нужно брать только этот город.'),
+    P('С помощью этого наблюдения посчитаем последовательно количество путей до каждого из городов:'),
+    CALC('A = 1;\nB = A = 1;\nG = А = 1;\nE = A + B + G = 1 + 1 + 1 = 3;\nC = B + E = 1 + 3 = 4;\nH = G + E = 1 + 3 = 4;\nF = E + H = 3 + 4 = 7;\nD = E + C + F = 3 + 4 + 7 = 14.')
+  ]},
+{ id:12,n:14,num:10254,type:2,answer:'5',
+  condition:[P('На рисунке — схема дорог, связывающих города А, Б, В, Г, Д, Е, Ж, И, К. По каждой дороге можно двигаться только в одном направлении, указанном стрелкой. Сколько существует различных путей из пункта А в пункт К, не проходящих через пункт В?')],
+  solution:[
+    P('Количество путей до города Х = количество путей добраться в любой из тех городов, из которых есть дорога в Х.'),
+    P('При этом, если путь не должен проходить через какой-то город, нужно просто не учитывать этот город при подсчете сумм. А если город, наоборот, обязательно должен лежать на пути, тогда для городов, в которые из нужного города идут дороги, в суммах нужно брать только этот город.'),
+    P('С помощью этого наблюдения посчитаем последовательно количество путей до каждого из городов:'),
+    CALC('А = 1.\nБ = А = 1.\nГ = А = 1.\nД = Б = 1.\nЕ = Д = 1 (В не учитываем, поскольку путь не должен проходить через город В).\nЖ = Д = 1.\nИ = Г + Е = 2.\nК = Ж + Е + И + Д = 5.'),
+    NOTE('<strong>Примечание.</strong> Необходимо найти количество различных путей из города А в город К, не проходящих через город В.')
+  ]},
+{ id:13,n:15,num:18233,type:2,answer:'14',
+  condition:[P('На рисунке — схема дорог, связывающих города А, Б, В, Г, Д, Е, Ж, З, И, К и Л. По каждой дороге можно двигаться только в одном направлении, указанном стрелкой. Сколько существует различных путей из города А в город Л, проходящих через город B?')],
+  solution:[
+    P('Количество путей до города X = количество путей добраться в любой из тех городов, из которых есть дорога в Х.'),
+    P('При этом если путь должен не проходить через какой-то город, нужно просто не учитывать этот город при подсчете сумм. А если город наоборот обязательно должен лежать на пути, тогда для городов, в которые из нужного города идут дороги, в суммах нужно брать только этот город.'),
+    P('С помощью этого наблюдения посчитаем последовательно количество путей до каждого из городов:'),
+    CALC('А = 1;\nБ = А = 1;\nВ = А + Б = 1 + 1 = 2;\nД = А = 1;\nГ = В = 2;\nЕ = В = 2;\nЖ = Г = 2;\nЗ = В + Г + Е = 2 + 2 + 2 = 6;\nИ = Е = 2;\nК = Ж = 2;\nЛ = Е + Ж + З + И + К = 2 + 2 + 6 + 2 + 2 = 14.'),
+    P('Приведем другое решение.'),
+    P('Количество путей из города А в город Л, проходящих через город В, равно произведению количества путей из города А в город В и количества путей из города В в город Л.'),
+    P('Найдем количество путей из города А в город В:'),
+    CALC('А = 1;\nБ = А = 1;\nВ = А + Б = 1 + 1 = 2.'),
+    P('Найдем количество путей из города В в город Л (при этом В — исходный пункт):'),
+    CALC('В = 1;\nЕ = В = 1;\nЖ = Г = 1;\nЗ = В + Г + Е = 3;\nИ = Е = 1;\nК = Ж = 1;\nЛ = Е + Ж + З + И + К = 7.'),
+    P('Тогда количество путей из города А в город Л, проходящих через город В, равно 2 · 7 = 14.')
+  ]},
+{ id:14,n:16,num:42056,type:1,answer:'14',
+  condition:[P('На рисунке — схема дорог, связывающих города А, Б, В, Г, Д, Е, Ж, З, И, К. По каждой дороге можно двигаться только в одном направлении, указанном стрелкой. Сколько существует различных путей из города А в город К?')],
+  solution:[
+    P('Количество путей до города X = количество путей добраться в любой из тех городов, из которых есть дорога в Х.'),
+    P('С помощью этого наблюдения посчитаем последовательно количество путей до каждого из городов:'),
+    CALC('А = 1;\nБ = А = 1;\nГ = А = 1;\nВ = А + Б + Г = 3;\nД = Б + В = 4;\nЕ = Г = 1;\nЖ = В + Д + Е = 8;\nИ = Д = 4;\nЗ = Е = 1;\nК = Е + Ж + И + З = 14.')
+  ]},
+{ id:15,n:17,num:11025,type:2,answer:'16',
+  condition:[P('На рисунке представлена схема дорог, связывающих города А, Б, В, Г, Д, Е, Ж, 3, И, К, Л, М. По каждой дороге можно двигаться только в одном направлении, указанном стрелкой.'),
+             P('Сколько существует различных путей из города А в город М, проходящих через город Ж, но не проходящих через город К?')],
+  solution:[
+    P('Количество путей до города Х = количество путей добраться в любой из тех городов, из которых есть дорога в Х.'),
+    P('При этом если путь должен не проходить через какой-то город, нужно просто не учитывать этот город при подсчете сумм. А если город наоборот обязательно должен лежать на пути, тогда для городов, в которые из нужного города идут дороги, в суммах нужно брать только этот город.'),
+    P('С помощью этого наблюдения посчитаем последовательно количество путей до каждого из городов:'),
+    CALC('А = 1\nБ = А = 1\nД = А = 1\nГ = А + Д = 1 + 1 = 2\nВ = А + Б + Г = 1 + 1 + 2 = 4\nЕ = Б + В = 1 + 4 = 5\nЗ = В + Г + Д = 4 + 2 + 1 = 7\nЖ = В + Е + З = 4 + 5 + 7 = 16\nИ = Ж = 16 (E и З не учитываем, поскольку путь должен проходить через Ж)\nК = И = 16\nЛ = И = 16'),
+    P('Таким образом, путей, проходящих через город Ж, но не проходящих через город К: М = Л = 16.'),
+    P('Приведем другое решение.'),
+    P('Количество путей из города А в город М, проходящих через город Ж, равно произведению количества путей из города А в город Ж и количества путей из города Ж в город М.'),
+    P('Найдем количество путей из города А в город Ж:'),
+    CALC('А = 1\nБ = А = 1\nД = А = 1\nГ = А + Д = 1 + 1 = 2\nВ = А + Б + Г = 1 + 1 + 2 = 4\nЕ = Б + В = 1 + 4 = 5\nЗ = В + Г + Д = 4 + 2 + 1 = 7\nЖ = В + Е + З = 4 + 5 + 7 = 16.'),
+    P('Ни один из этих путей не проходит через город К.'),
+    P('Из города Ж в город М есть только один путь, не проходящий через город К: Ж—И—Л—М.'),
+    P('Тогда количество путей из города А в город К=М, проходящих через город Ж, но не проходящих через город К, равно 16 · 1 = 16.')
+  ]},
+{ id:16,n:18,num:43723,type:1,answer:'9',
+  condition:[P('На рисунке — схема дорог, связывающих города A, B, C, D, E, F, G. По каждой дороге можно двигаться только в одном направлении, указанном стрелкой. Сколько существует различных путей из города A в город G?')],
+  solution:[
+    P('Количество путей до города X = количество путей добраться в любой из тех городов, из которых есть дорога в Х.'),
+    P('С помощью этого наблюдения посчитаем последовательно количество путей до каждого из городов:'),
+    CALC('A = 1;\nE = A = 1;\nD = A + E = 2;\nB = D = 2;\nC = B + D = 4;\nF = D + E = 3;\nG = C + D + F = 4 + 2 + 3 = 9.')
+  ]},
+{ id:17,n:19,num:37262,type:1,answer:'7',
+  condition:[P('На рисунке — схема дорог, связывающих города А, Б, В, Г, Д, Е, Ж и К. По каждой дороге можно двигаться только в одном направлении, указанном стрелкой. Сколько существует различных путей из города А в город К?')],
+  solution:[
+    P('Количество путей до города X = количество путей добраться в любой из тех городов, из которых есть дорога в Х.'),
+    P('С помощью этого наблюдения посчитаем последовательно количество путей до каждого из городов:'),
+    CALC('А = 1;\nБ = А = 1;\nВ = А = 1;\nД = A = 1;\nГ = А + В + Д = 3;\nЕ = Б + В = 2;\nЖ = Д = 1;\nК = Е + В + Г + Ж = 7.')
+  ]},
+{ id:18,n:20,num:11023,type:2,answer:'5',
+  condition:[P('На рисунке — схема дорог, связывающих города А, Б, В, Г, Д, Е, Ж, И, К. По каждой дороге можно двигаться только в одном направлении, указанном стрелкой.'),
+             P('Сколько существует различных путей из города А в город К, не проходящих через пункт В?')],
+  solution:[
+    P('Количество путей до города Х = количество путей добраться в любой из тех городов, из которых есть дорога в Х. При этом, если путь не должен проходить через какой-то город, нужно просто не учитывать этот город при подсчете сумм. А если город, наоборот, обязательно должен лежать на пути, тогда для городов, в которые из нужного города идут дороги, в суммах нужно брать только этот город.'),
+    P('С помощью этого наблюдения посчитаем последовательно количество путей до каждого из городов:'),
+    CALC('А = 1.\nБ = А = 1.\nВ = А + Б = 2.\nГ = А = 1 (В не учитываем, поскольку путь не должен проходить через город В).\nД = Б = 1 (В не учитываем, поскольку путь не должен проходить через город В).\nЕ = Г + Д = 2 (В не учитываем, поскольку путь не должен проходить через город В).\nЖ = Д = 1.\nИ = Г = 1.\nК = Д + Ж + И + Е = 5.'),
+    NOTE('<strong>Примечание.</strong> Необходимо найти количество различных путей из города А в город К, не проходящих через город В.')
+  ]},
+{ id:19,n:21,num:43674,type:1,answer:'7',
+  condition:[P('На рисунке схема дорог, связывающих города А, Б, В, Г, Д, Е, К. По каждой дороге можно двигаться только в одном направлении, указанном стрелкой.'),
+             P('Сколько существует различных путей из города А в город К?')],
+  solution:[
+    P('Количество путей до города X = количество путей добраться в любой из тех городов, из которых есть дорога в Х.'),
+    P('С помощью этого наблюдения посчитаем последовательно количество путей до каждого из городов:'),
+    CALC('A = 1;\nБ = Г = A = 1;\nВ = A + Б = 2;\nД = Б + В = 3;\nЕ = Г = 1;\nК = Д + В + Г + Е = 7.')
+  ]},
+{ id:20,n:22,num:10248,type:2,answer:'13',
+  condition:[P('На рисунке — схема дорог, связывающих города А, Б, В, Г, Д, Е, Ж, З, И. По каждой дороге можно двигаться только в одном направлении, указанном стрелкой. Сколько существует различных путей из города А в город И, проходящих через город Ж?')],
+  solution:[
+    P('Количество путей до города К равно количеству путей добраться в любой из тех городов, из которых есть дорога в K.'),
+    P('При этом если путь должен не проходить через какой-то город, нужно просто не учитывать этот город при подсчете сумм. А если город наоборот обязательно должен лежать на пути, тогда для городов, в которые из нужного города идут дороги, в суммах нужно брать только этот город.'),
+    P('С помощью этого наблюдения найдем последовательно количество путей до каждого из городов:'),
+    CALC('А = 1\nБ = А = 1\nД = А = 1\nГ = А + Д = 1 + 1 = 2\nВ = А + Б + Г = 4\nЕ = Б + В = 5\nЗ = Д = 1\nЖ = Е + В + Г + Д + З = 5 + 4 + 2 + 1 + 1 = 13\nИ = Ж = 13 (Е и З не учитываем, поскольку нужно обязательно проходить через Ж).'),
+    P('Приведем другое решение.'),
+    P('Количество путей из города А в город И, проходящих через город Ж, равно произведению количества путей из города А в город Ж и количества путей из города Ж в город И.'),
+    P('Найдем количество путей из города А в город Ж:'),
+    CALC('А = 1\nБ = А = 1\nД = А = 1\nГ = А + Д = 1 + 1 = 2\nВ = А + Б + Г = 4\nЕ = Б + В = 5\nЗ = Д = 1\nЖ = Е + В + Г + Д + З = 5 + 4 + 2 + 1 + 1 = 13.'),
+    P('Из города Ж в город И есть только один путь.'),
+    P('Тогда количество путей из города А в город И, проходящих через город Ж, равно 13 · 1 = 13.')
+  ]}
+];
+
+/* ================= состояние ================= */
+const state={tab:'theory',a1:{},ok1:{},s1:{},a2:{}};
+
+/* ================= рендер ================= */
+function renderBlocks(container,blocks){
+  blocks.forEach(b=>{
+    if(b.t==='p'){const p=document.createElement('p');p.innerHTML=b.v.replace(/\n/g,'<br>');container.appendChild(p);}
+    else if(b.t==='calc'){const d=document.createElement('div');d.className='calc';d.textContent=b.v;container.appendChild(d);}
+    else if(b.t==='note'){const d=document.createElement('div');d.className='note'+(b.k?' note-'+b.k:'');d.innerHTML=b.v;container.appendChild(d);}
+    else if(b.t==='plate'){const d=document.createElement('div');d.className='plate'+(b.k?' '+b.k:'');d.textContent=b.v;container.appendChild(d);}
+    else if(b.t==='steps'){
+      const ul=document.createElement('ul');ul.className='steps';
+      const nums=['1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟'];
+      b.v.forEach((txt,i)=>{
+        const li=document.createElement('li');
+        const n=document.createElement('span');n.className='num';n.textContent=nums[i]||'▪️';
+        const s=document.createElement('span');s.innerHTML=txt;
+        li.appendChild(n);li.appendChild(s);ul.appendChild(li);
+      });
+      container.appendChild(ul);
+    }
+    else if(b.t==='errs'){
+      const ul=document.createElement('ul');ul.className='errs';
+      b.v.forEach(txt=>{
+        const li=document.createElement('li');
+        const m=document.createElement('span');m.className='mark';m.textContent='❌';
+        const s=document.createElement('span');s.innerHTML=txt;
+        li.appendChild(m);li.appendChild(s);ul.appendChild(li);
+      });
+      container.appendChild(ul);
+    }
+    else if(b.t==='demo'){
+      const d=document.createElement('div');d.className='demo-fig';
+      d.innerHTML=b.svg+(b.legend||'')+'<div class="demo-cap">'+b.cap+'</div>';
+      container.appendChild(d);
+    }
+  });
+}
+function renderCondition(container,t){
+  t.condition.forEach(b=>{const p=document.createElement('p');p.className='task-text';p.innerHTML=b.v.replace(/\n/g,'<br>');container.appendChild(p);});
+}
+function makeOriginalLink(num){
+  const a=document.createElement('a');a.className='solution-link';a.target='_blank';a.rel='noopener';
+  a.href='https://inf-oge.sdamgia.ru/problem?id='+num;a.textContent='Оригинал задания ↗';return a;
+}
+function makeFigure(n,num){
+  const fig=document.createElement('figure');fig.className='figbox';
+  const holder=document.createElement('div');holder.className='fig-holder';
+  const ph=document.createElement('div');ph.className='fig-placeholder';
+  ph.innerHTML='<div class="fig-ph-icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#0071e3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M7.2 7.1 10.6 15.6M16.8 7.1 13.4 15.6M7.4 6h9.2"/></svg></div>'+
+    '<div class="fig-ph-title">Схема дорог</div><div class="fig-ph-sub">изображение загружается…</div>';
+  const img=document.createElement('img');
+  img.className='fig-img';img.loading='lazy';img.decoding='async';img.alt='Схема дорог к заданию №'+num;
+  img.addEventListener('load',()=>{holder.classList.add('has-img');fig.classList.add('clickable');});
+  img.addEventListener('error',()=>{
+    if(img.parentNode)img.parentNode.removeChild(img);
+    ph.querySelector('.fig-ph-sub').textContent='схема пока не добавлена';
+  });
+  img.src='images/'+n+'.svg';
+  holder.appendChild(ph);holder.appendChild(img);fig.appendChild(holder);
+  const cap=document.createElement('figcaption');cap.className='figcap';cap.textContent='Схема к заданию №'+num;
+  fig.appendChild(cap);
+  const zoom=document.createElement('button');zoom.className='figzoom';zoom.type='button';zoom.textContent='🔍 Увеличить схему';
+  fig.appendChild(zoom);
+  const open=()=>{if(holder.classList.contains('has-img'))openLightbox('images/'+n+'.svg','Схема дорог · задание №'+num);};
+  holder.addEventListener('click',open);zoom.addEventListener('click',open);
+  return fig;
+}
+function openLightbox(src,title){
+  $('#lb-img').src=src;$('#lb-title').textContent=title;$('#lb-open').href=src;
+  $('#lightbox').classList.add('show');document.body.style.overflow='hidden';
+}
+function closeLightbox(){$('#lightbox').classList.remove('show');$('#lb-img').src='';document.body.style.overflow='';}
+$('#lb-close').addEventListener('click',closeLightbox);
+$('#lightbox').addEventListener('click',e=>{if(e.target.id==='lightbox')closeLightbox();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#lightbox').classList.contains('show'))closeLightbox();});
+
+/* ================= теория ================= */
+function renderTheory(){
+  const app=$('#app');app.innerHTML='';
+
+  const c1=document.createElement('section');c1.className='card';
+  c1.innerHTML=`
+    <h2 class="card-title">Что проверяет задание 9</h2>
+    <p>В задании дана <strong>схема дорог</strong> между городами. По каждой дороге можно двигаться только в направлении стрелки. Нужно посчитать количество различных путей. Встречаются <strong>два типа заданий</strong>:</p>
+    <ul>
+      <li><strong>Тип 1.</strong> Поиск путей из одного города в другой;</li>
+      <li><strong>Тип 2.</strong> Поиск путей из одного города в другой, проходящих или не проходящих через определенный пункт.</li>
+    </ul>
+    <div class="note">Ответ — <strong>одно целое число</strong>, без пробелов и пояснений. Дороги односторонние: против стрелки двигаться нельзя.</div>`;
+  app.appendChild(c1);
+
+  const c2=document.createElement('section');c2.className='card';
+  const h2=document.createElement('div');
+  h2.innerHTML=`
+    <h2 class="card-title">Главное правило: сумма по входящим дорогам</h2>
+    <p>Количество путей до города X равно <strong>сумме количеств путей</strong> до всех городов, из которых есть дорога в X. В начальный город путь один — мы уже в нём, поэтому <strong>N(начало) = 1</strong>.</p>`;
+  c2.appendChild(h2);
+  renderBlocks(c2,[
+    PLATE('N(X) = N(Б) + N(В) + … для всех городов со стрелкой в X'),
+    DEMO(demoSum(),
+      'В город <strong>Д</strong> ведут стрелки из Б и В, значит Д = 1 + 1 = 2. В город <strong>Е</strong> — из В и Г, значит Е = 1 + 1 = 2. В город <strong>Ж</strong> — из Д и Е, значит Ж = 2 + 2 = 4.',
+      '<div class="legend"><span><i class="dotc" style="background:#0071e3"></i>промежуточные города</span><span><i class="dotc" style="background:#af52de"></i>конечный город</span></div>'),
+    P('Порядок работы всегда один: считаем города так, чтобы к моменту подсчёта очередного города <strong>все города, из которых в него приходят стрелки, уже были посчитаны</strong>. На схеме это движение слева направо — от начала к концу.'),
+    NOTE('<strong>Как не сбиться:</strong> подписывайте число прямо у вершины на рисунке. Прежде чем считать вершину, проверьте, что у <em>всех</em> её входящих стрелок числа уже стоят.','warn')
+  ]);
+  app.appendChild(c2);
+
+  const c3=document.createElement('section');c3.className='card';
+  const h3=document.createElement('div');
+  h3.innerHTML=`
+    <h2 class="card-title">Тип 1. Поиск путей из одного города в другой</h2>
+    <p>Дополнительных условий нет: считаем числа у всех вершин по правилу суммы и берём число у конечного города.</p>`;
+  c3.appendChild(h3);
+  renderBlocks(c3,[
+    STEPS([
+      'Начальной вершине присваиваем <strong>1</strong>.',
+      'Идём по схеме от начала к концу, не пропуская ни одной вершины.',
+      'Для каждой вершины складываем числа всех вершин, из которых в неё идут стрелки.',
+      'Ответ — число у конечной вершины.'
+    ]),
+    NOTE('Если в вершину не ведёт ни одна дорога из уже посчитанных, её значение равно 0. Если из вершины нет дорог дальше — она просто не участвует в подсчёте.')
+  ]);
+  app.appendChild(c3);
+
+  const c4=document.createElement('section');c4.className='card';
+  const h4=document.createElement('div');
+  h4.innerHTML=`
+    <h2 class="card-title">Тип 2. Пути через пункт / не через пункт</h2>
+    <p>Здесь работают два зеркальных правила, и их важно не перепутать.</p>
+    <h3>Путь НЕ должен проходить через город</h3>
+    <p>Просто <strong>не учитываем</strong> этот город при подсчёте сумм: вычёркиваем его вместе со всеми выходящими стрелками и считаем дальше как обычно.</p>`;
+  c4.appendChild(h4);
+  renderBlocks(c4,[
+    DEMO(demoExclude(),
+      'Город <strong>В</strong> запрещён: его стрелки не работают. Поэтому Д = Б = 1, Е = Г = 1, а Ж = Д + Е = 1 + 1 = 2 — вместо 4 путей осталось только 2.'),
+    {t:'p',v:'<h3 style="margin-top:22px">Путь ОБЯЗАТЕЛЬНО проходит через город</h3>Для городов, в которые из нужного города идут дороги, в суммах берём <strong>только этот город</strong> — остальные слагаемые обнуляем. Так каждый посчитанный путь гарантированно прошёл через обязательную вершину.'},
+    NOTE('Второй, часто более быстрый способ — <strong>произведение</strong>: если все пути обязаны проходить через город Г, то количество путей из А в Ж равно количеству путей из А в Г, умноженному на количество путей из Г в Ж. Второй множитель считаем заново, приняв Г за начало (Г = 1).','info'),
+    PLATE('N(А → Ж через Г) = N(А → Г) · N(Г → Ж)','v'),
+    DEMO(demoThrough(),
+      'Слева считаем пути от А до обязательного города Г: их 2. Справа начинаем заново от Г (Г = 1) и считаем пути до Ж: их тоже 2. Итого 2 · 2 = 4 пути.',
+      '<div class="legend"><span><i class="dotc" style="background:#0071e3"></i>счёт от А</span><span><i class="dotc" style="background:#ff9500"></i>обязательный город</span><span><i class="dotc" style="background:#af52de"></i>счёт от Г</span></div>'),
+    NOTE('<strong>Когда произведение удобнее:</strong> если обязательный пункт — «узкое горлышко» схемы, через которое проходят все пути. Тогда вместо длинного подсчёта с обнулениями достаточно двух коротких подсчётов.')
+  ]);
+  app.appendChild(c4);
+
+  THEORY_TASKS.forEach((t,i)=>{
+    const card=document.createElement('section');card.className='card';
+    const h=document.createElement('h2');h.className='card-title';h.textContent='Разбор примера '+(i+1)+' (задание №'+t.num+')';
+    card.appendChild(h);
+    const row=document.createElement('div');row.className='task-header';
+    const chip=document.createElement('span');chip.className='task-type '+(t.type===1?'t1':'t2');
+    chip.textContent=t.type===1?'Тип 1 · подсчёт путей':'Тип 2 · через пункт';
+    row.appendChild(chip);card.appendChild(row);
+    renderCondition(card,t);
+    card.appendChild(makeFigure(t.n,t.num));
+    const hs=document.createElement('h3');hs.textContent='Решение';card.appendChild(hs);
+    const body=document.createElement('div');renderBlocks(body,t.solution);card.appendChild(body);
+    const note=document.createElement('div');note.className='note note-success';note.innerHTML='<strong>Ответ: '+t.answer+'</strong>';
+    card.appendChild(note);card.appendChild(makeOriginalLink(t.num));
+    app.appendChild(card);
+  });
+
+  const cAlg=document.createElement('section');cAlg.className='card';
+  const hA=document.createElement('h2');hA.className='card-title';hA.textContent='Алгоритм решения';cAlg.appendChild(hA);
+  renderBlocks(cAlg,[
+    STEPS([
+      'Определи тип задания: есть ли условие «проходящих через…» или «не проходящих через…».',
+      'Выпиши все города в удобном порядке: сначала те, в кого стрелки приходят только из уже посчитанных городов.',
+      'Начальному городу присвой <strong>1</strong>.',
+      'Для каждого следующего города сложи числа у всех городов, из которых в него ведут стрелки, применяя правило типа 2, если оно есть.',
+      'Проверь, что учтены <strong>все</strong> входящие стрелки конечной вершины — именно здесь чаще всего теряют балл.',
+      'Запиши число у конечного города и при желании перепроверь ответ вторым способом — произведением.'
+    ])
+  ]);
+  app.appendChild(cAlg);
+
+  const cErr=document.createElement('section');cErr.className='card';
+  const hE=document.createElement('h2');hE.className='card-title';hE.textContent='Типичные ошибки';cErr.appendChild(hE);
+  renderBlocks(cErr,[
+    ERRS([
+      'Забывают одну из входящих стрелок — сумма получается заниженной.',
+      'Считают стрелки «против шерсти»: направление движения задано стрелкой, обратный ход запрещён.',
+      'В задаче «через город» оставляют все слагаемые, а не только обязательный город.',
+      'В задаче «не через город» продолжают учитывать запрещённую вершину.',
+      'При втором способе не обнуляют счёт: во второй части исходный пункт должен быть равен 1, а не своему старому значению.',
+      'Путают похожие обозначения на схеме (З и 3, И и К) — подписывайте числа прямо на рисунке.'
+    ]),
+    NOTE('<strong>Совет:</strong> решайте карандашом прямо по схеме — число у каждой вершины, и ошибка сразу видна при повторном проходе.')
+  ]);
+  app.appendChild(cErr);
+}
+
+/* ================= задания ================= */
+function createTaskElement(task,num,mode){
+  const el=document.createElement('article');el.className='task';
+  const header=document.createElement('div');header.className='task-header';
+  const badge=document.createElement('span');badge.className='task-num';badge.textContent='Задание '+num+' №'+task.num;
+  header.appendChild(badge);
+  const chip=document.createElement('span');chip.className='task-type '+(task.type===1?'t1':'t2');
+  chip.textContent=task.type===1?'Тип 1 · подсчёт путей':'Тип 2 · через / не через пункт';
+  header.appendChild(chip);el.appendChild(header);
+
+  renderCondition(el,task);
+  el.appendChild(makeFigure(task.n,task.num));
+
+  const ig=document.createElement('div');ig.className='input-group';
+  const label=document.createElement('label');label.className='input-label';label.htmlFor='in-'+mode+'-'+task.id;
+  label.textContent='Ваш ответ (количество путей):';ig.appendChild(label);
+  const input=document.createElement('input');
+  input.className='input';input.id='in-'+mode+'-'+task.id;input.type='text';
+  input.setAttribute('inputmode','numeric');input.setAttribute('autocomplete','off');
+  input.setAttribute('autocorrect','off');input.setAttribute('spellcheck','false');input.setAttribute('data-lpignore','true');
+  input.placeholder='Введите число';
+  input.addEventListener('input',e=>{
+    e.target.value=e.target.value.replace(/[^0-9]/g,'');
+    if(mode==='practice1'){
+      state.a1[task.id]=e.target.value;state.ok1[task.id]=false;
+      input.classList.remove('correct','wrong');
+      el.querySelector('.feedback').classList.remove('show');
+      el.querySelector('.solution').classList.remove('show');
+      const sb=el.querySelector('[data-sol]');if(sb)sb.textContent='Показать решение';
+      updateScore1();
+    }else{state.a2[task.id]=e.target.value;updateCounter2();}
+  });
+  if(mode==='practice1')input.addEventListener('keydown',e=>{if(e.key==='Enter')checkTask1(task.id);});
+  ig.appendChild(input);el.appendChild(ig);
+
+  const row=document.createElement('div');row.className='btn-row';
+  if(mode==='practice1'){
+    const check=document.createElement('button');check.className='btn btn-primary';check.textContent='Проверить';
+    check.addEventListener('click',()=>checkTask1(task.id));row.appendChild(check);
+    const sol=document.createElement('button');sol.className='btn btn-secondary';sol.setAttribute('data-sol','1');
+    sol.textContent='Показать решение';sol.addEventListener('click',()=>toggleSolution1(task.id));row.appendChild(sol);
+  }
+  el.appendChild(row);
+
+  const fb=document.createElement('div');fb.className='feedback';fb.id='fb-'+task.id;el.appendChild(fb);
+
+  const solution=document.createElement('div');solution.className='solution';solution.id='sol-'+task.id;
+  const st=document.createElement('div');st.className='solution-title';st.textContent='Решение:';solution.appendChild(st);
+  const body=document.createElement('div');renderBlocks(body,task.solution);solution.appendChild(body);
+  const ans=document.createElement('p');ans.style.cssText='margin-top:10px;font-weight:600;color:var(--text)';
+  ans.textContent='Ответ: '+task.answer;solution.appendChild(ans);
+  solution.appendChild(makeOriginalLink(task.num));
+  el.appendChild(solution);
+  return el;
+}
+function renderPractice(mode){
+  const app=$('#app');app.innerHTML='';
+  const list=mode==='practice1'?TASKS.slice(0,10):TASKS.slice(10,20);
+  const head=document.createElement('div');head.className='section-head';
+  head.innerHTML='<div><h2 class="section-title">'+(mode==='practice1'?'⚡ Практика 1':'📝 Практика 2')+
+    '</h2><p class="section-desc">'+(mode==='practice1'
+      ?'10 заданий. После каждого можно сразу проверить ответ и посмотреть решение.'
+      :'10 заданий. Ответы вводите сразу, но проверка — одной кнопкой в конце.')+'</p></div>'+
+    '<span class="counter-chip" id="'+(mode==='practice1'?'p1-counter':'p2-counter')+'">'+
+    (mode==='practice1'?'Верно: 0 / 10':'Заполнено: 0 / 10')+'</span>';
+  app.appendChild(head);
+  list.forEach((t,i)=>app.appendChild(createTaskElement(t,i+1,mode)));
+  if(mode==='practice2'){
+    const btn=document.createElement('button');btn.className='btn btn-primary btn-block';btn.style.marginTop='8px';
+    btn.textContent='✓ Проверить все ответы';btn.addEventListener('click',checkAllPractice2);app.appendChild(btn);
+    const panel=document.createElement('div');panel.className='results-panel';panel.id='results-panel-2';app.appendChild(panel);
+    updateCounter2();
+  }else updateScore1();
+}
+function updateScore1(){
+  const chip=$('#p1-counter');if(!chip)return;
+  chip.textContent='Верно: '+TASKS.slice(0,10).filter(t=>state.ok1[t.id]).length+' / 10';
+}
+function updateCounter2(){
+  const chip=$('#p2-counter');if(!chip)return;
+  chip.textContent='Заполнено: '+TASKS.slice(10,20).filter(t=>(state.a2[t.id]||'').trim()).length+' / 10';
+}
+function checkTask1(id){
+  const task=TASKS.find(t=>t.id===id);if(!task)return;
+  const input=$('#in-practice1-'+id),fb=$('#fb-'+id);if(!input||!fb)return;
+  const v=(state.a1[id]||'').trim();
+  if(!v){fb.className='feedback show error';fb.textContent='Введите ответ перед проверкой.';input.classList.add('wrong');state.ok1[id]=false;updateScore1();return;}
+  if(v===task.answer){
+    fb.className='feedback show success';fb.textContent='✓ Верно! Отличная работа.';
+    input.classList.remove('wrong');input.classList.add('correct');state.ok1[id]=true;
+  }else{
+    fb.className='feedback show error';fb.textContent='✗ Неверно. Правильный ответ: '+task.answer+'. Посмотрите решение.';
+    input.classList.remove('correct');input.classList.add('wrong');state.ok1[id]=false;
+  }
+  updateScore1();
+}
+function toggleSolution1(id){
+  state.s1[id]=!state.s1[id];
+  const sol=$('#sol-'+id),input=$('#in-practice1-'+id);
+  const btn=input?input.closest('.task').querySelector('[data-sol]'):null;
+  if(sol)sol.classList.toggle('show',state.s1[id]);
+  if(btn)btn.textContent=state.s1[id]?'Скрыть решение':'Показать решение';
+}
+function checkAllPractice2(){
+  const list=TASKS.slice(10,20);let ok=0;
+  const res=list.map((t,i)=>{const v=(state.a2[t.id]||'').trim();const good=v===t.answer;if(good)ok++;return{i:i+1,t,v:v||'—',good};});
+  const panel=$('#results-panel-2');if(!panel)return;
+  panel.innerHTML='';panel.classList.add('show');
+  const score=document.createElement('div');score.className='results-score';
+  score.innerHTML='<div class="results-score-num">'+ok+' / 10</div><div class="results-score-label">правильных ответов</div>';
+  panel.appendChild(score);
+  const bar=document.createElement('div');bar.className='progress-bar';
+  bar.innerHTML='<div class="progress-fill" style="width:'+(ok*10)+'%"></div>';panel.appendChild(bar);
+  res.forEach(x=>{
+    const item=document.createElement('div');item.className='result-item '+(x.good?'correct':'wrong');
+    item.innerHTML='<div class="result-item-head"><span class="result-item-num">Задание '+x.i+' №'+x.t.num+
+      '</span><span class="result-item-status '+(x.good?'correct':'wrong')+'">'+(x.good?'Верно':'Неверно')+'</span></div>'+
+      '<div class="result-item-answers"><strong>Ваш ответ:</strong> '+esc(x.v)+' · <strong>Правильный:</strong> '+esc(x.t.answer)+'</div>';
+    if(!x.good){
+      const sol=document.createElement('div');sol.className='result-item-solution';
+      renderBlocks(sol,x.t.solution);
+      const a=document.createElement('p');a.style.cssText='margin-top:8px;font-weight:600;color:var(--text)';
+      a.textContent='Ответ: '+x.t.answer;sol.appendChild(a);sol.appendChild(makeOriginalLink(x.t.num));
+      item.appendChild(sol);
+    }
+    panel.appendChild(item);
+  });
+  panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function switchTab(name){
+  state.tab=name;
+  document.querySelectorAll('.tab').forEach(t=>{
+    const on=t.dataset.tab===name;t.classList.toggle('active',on);t.setAttribute('aria-selected',on?'true':'false');
+  });
+  if(name==='theory')renderTheory();else renderPractice(name);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>switchTab(t.dataset.tab)));
+renderTheory();
+</script>
+</body>
+</html>
+<!--
+  СЛУЖЕБНЫЕ ПОМЕТКИ (для владельца сайта, ученикам не показываются):
+  1. Условия и решения всех 22 заданий варианта №32102328 переписаны дословно, включая примечания
+     и оба способа решения там, где они есть в источнике. Сохранены особенности оригинала
+     (например, «город К=М» в №11025 и повтор буквы И в перечне городов №42029).
+  2. Разбивка: теория — задания 1 (№43642) и 2 (№11017); Практика 1 — задания 3–12;
+     Практика 2 — задания 13–22.
+  3. Файлы схем: images/1.svg … images/22.svg, номер = номер задания в варианте
+     (теория — 1.svg и 2.svg). Пока файла нет, слот показывает нейтральную заглушку без пути;
+     как только файл появится, картинка подхватится автоматически, появятся кнопка «Увеличить схему»
+     и просмотр в полноэкранном окне. Ничего в коде менять не нужно.
+  4. Ключ варианта: 8, 16, 21, 6, 16, 12, 22, 20, 7, 20, 12, 18, 14, 5, 14, 14, 16, 9, 7, 5, 7, 13.
+  5. Внесённые правки: убраны упоминания папки images и имён файлов из ученического текста и подписей;
+     шаги алгоритма пронумерованы эмодзи; типичные ошибки маркированы только крестиками;
+     учебные схемы в теории расширены до семи городов и дополнены третьей схемой
+     («путь не проходит через город»).
+-->
